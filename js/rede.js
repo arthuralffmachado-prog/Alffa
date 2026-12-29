@@ -15,7 +15,7 @@ ${Ye}`;Ze.test(B)&&(We(j),j=setTimeout(Be,Cu),et(j))},Oe=()=>{p.iceGatheringStat
 /* ---------- ligação reserva ----------
    Recados curtos e cifrados (AES-GCM, chave tirada do código do mundo) por servidores MQTT públicos, sobre wss. Fala-se com todos os servidores ao mesmo tempo: basta um em comum.
    Assuntos: BASE/a = "estou aqui, e quero ouvir fulano pelo servidor n"; BASE/d/ID = estado do jogador ID, publicado só enquanto alguém pede. */
-const RESERVA = { URLS: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ESPERA: 4500, PASSO: 170,
+const RESERVA = { URLS: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt'], ESPERA: 4500, PASSO: 170,
   // cliente MQTT 3.1.1 mínimo: só o que se usa aqui (qualidade 0)
   cliente(url, liga, chega) { let ws = null, vivo = false, fim = false, pulso = 0, prazo = 0, espera = 1500, id = 1, ult = 0; const assuntos = new Set(), te = new TextEncoder(), td = new TextDecoder(), txt = t => { const b = te.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
     const manda = (tipo, cab, corpo) => { if (ws?.readyState !== 1) return false; let n = cab.length + (corpo?.length || 0); const q = [tipo]; do { let b = n & 127; n >>= 7; if (n) b |= 128; q.push(b); } while (n); const o = new Uint8Array(q.length + cab.length + (corpo?.length || 0)); o.set(q); o.set(cab, q.length); if (corpo) o.set(corpo, q.length + cab.length); ws.send(o); return true; };
