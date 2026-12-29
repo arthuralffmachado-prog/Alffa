@@ -4,12 +4,12 @@
    patas: 4 bits (mão direita, mão esquerda, pé direito, pé esquerdo) de calçados brancos; porte: 0 a 7; sorte: 0 a 1023 (manchas, tamanho dos calçados, tom e gênio). */
 // [nome, corpo, crina e cauda, extremidades, altura das extremidades (m), focinho, enfeite, quanto]. enfeite: 1 pampa, 2 rodado, 3 ruão, 4 oveiro de garupa branca
 const CORES_CAVALO = [
-  ['Castanho', '#54311f', '#17110f', '#17110f', .52, '#2a1c17', 0, 0], ['Alazão', '#6e3e26', '#6a3a24', '#5f3522', 0, '#7a4a35', 0, 0], ['Alazão de crina clara', '#6c4029', '#c4ad86', '#6c4029', 0, '#7a4a35', 0, 0],
+  ['Castanho', '#4d3022', '#17110f', '#17110f', .52, '#2a1c17', 0, 0], ['Alazão', '#633e2a', '#5a3827', '#553526', 0, '#7a4a35', 0, 0], ['Alazão de crina clara', '#5f3e2c', '#bfae90', '#5f3e2c', 0, '#7a4a35', 0, 0],
   ['Preto', '#252120', '#171415', '#1a1817', .5, '#1a1616', 0, 0], ['Branco', '#c9c5bd', '#d2cfc7', '#b9b4ab', 0, '#8d7f78', 0, 0], ['Creme', '#cbb994', '#d8cfba', '#cbb994', 0, '#d8aa98', 0, 0],
-  ['Palomino', '#a07a45', '#d6c9ac', '#a8854f', 0, '#8a6552', 0, 0], ['Ruão azul', '#5f6a74', '#15151a', '#1b1b20', .62, '#1d1c20', 3, .55], ['Tordilho rodado', '#7d8186', '#a9acae', '#4c4f55', .60, '#3f3f43', 2, .75],
+  ['Palomino', '#94764e', '#d6c9ac', '#a8854f', 0, '#8a6552', 0, 0], ['Ruão azul', '#5f6a74', '#15151a', '#1b1b20', .62, '#1d1c20', 3, .55], ['Tordilho rodado', '#7d8186', '#a9acae', '#4c4f55', .60, '#3f3f43', 2, .75],
   ['Baio', '#94734a', '#1a1311', '#1a1311', .50, '#33241d', 0, 0], ['Lobuno', '#7d7468', '#211d1b', '#262120', .55, '#2b2523', 0, 0], ['Zaino', '#3b2720', '#130f0e', '#1a1311', .5, '#4a3228', 0, 0],
-  ['Pampa de castanho', '#54311f', '#1a1311', '#17110f', .50, '#3a2a24', 1, .50], ['Pampa de preto', '#201c1c', '#141212', '#171414', .5, '#2a2524', 1, .52], ['Pampa de alazão', '#74452a', '#c8b796', '#74452a', 0, '#a5776a', 1, .48],
-  ['Ruão vermelho', '#7a5648', '#6d3a24', '#6d3a24', .45, '#6a4538', 3, .50], ['Oveiro', '#5c3a28', '#2a1d18', '#6d4029', 0, '#6b5248', 4, 1] ];
+  ['Pampa de castanho', '#4d3022', '#1a1311', '#17110f', .50, '#3a2a24', 1, .50], ['Pampa de preto', '#201c1c', '#141212', '#171414', .5, '#2a2524', 1, .52], ['Pampa de alazão', '#67432e', '#c4b69b', '#67432e', 0, '#a5776a', 1, .48],
+  ['Ruão vermelho', '#7a5648', '#6d3a24', '#6d3a24', .45, '#6a4538', 3, .50], ['Oveiro', '#533828', '#2a1d18', '#6d4029', 0, '#6b5248', 4, 1] ];
 // índice de criação -> var: cavalo solto sorteia pelo índice; de 1.000.000 para cima o próprio índice já traz o var (os domados e os que foram soltos)
 const VAR_CAVALO = 1e6, varDoIndice = i => i >= VAR_CAVALO ? i - VAR_CAVALO : varDoCavalo(i);
 const leVarCavalo = v => { v = Math.abs(v | 0); const sorte = v >> 15 & 1023, porte = v >> 12 & 7; return { var: v, cor: (v & 31) % CORES_CAVALO.length, cara: (v >> 5 & 7) % 6, patas: v >> 8 & 15, porte: .93 + porte * .018, largo: .97 + (sorte * 7 % 11) * .008, sorte, bravo: (sorte * 13 + v) % 5 < 2 }; };
@@ -26,7 +26,7 @@ const CAVALO_GLSL = `
   vec3 pelagemDoCavalo( vec3 pele, float pelo, float mecha ) {
     if ( pelo < .02 && mecha < .5 ) return pele; float det = dot( pele, vec3( .3333 ) ) / .2176; vec3 p = vRep; float y = p.y;
     vec3 q = vec3( 0.0, 1.855, -.925 ) + ( p - vec3( 0.0, 1.855, -.925 ) ) / 1.12; float hz = ( - q.z - .955 ) * .682 - ( q.y - 1.905 ) * .731, hu = ( - q.z - .955 ) * .731 + ( q.y - 1.905 ) * .682, cab = smoothstep( -.02, .06, hz ) * step( 1.30, y ) * step( .80, - p.z );
-    float n = cavR( p * 6.0 + uEnf.z ), crina = mecha * step( .40, y ), perna = 1.0 - step( 1.0, y );
+    float n = cavR( p * 6.0 + uEnf.z ), crina = max( mecha * step( .40, y ), smoothstep( .050, .024, abs( p.x ) ) * smoothstep( .34, .42, - p.z ) * step( - p.z, .95 ) * smoothstep( -.03, .0, y - 1.535 - .86 * ( - p.z - .39 ) ) ), perna = 1.0 - step( 1.0, y );
     vec3 c = uPelo * mix( 1.10, .84, smoothstep( 1.30, .90, y ) * ( 1.0 - perna * .5 ) ) * ( .90 + .20 * n );
     c *= mix( 1.0, 1.14, smoothstep( .8, .3, abs( p.x ) * 4.0 ) * 0.0 + smoothstep( .12, .20, abs( p.x ) ) * smoothstep( 1.0, 1.3, y ) * .5 );
     if ( uEnf.x > 1.5 && uEnf.x < 2.5 ) { vec3 g = p * vec3( 13.0, 13.0, 11.0 ) + .8 * n, i = floor( g ); float m = 9.0; for ( int k = 0; k < 8; k ++ ) { vec3 o = vec3( k & 1, k >> 1 & 1, k >> 2 & 1 ), b = i + o; vec3 e = b + .5 * ( vec3( cavH( b ), cavH( b + 7.1 ), cavH( b + 3.7 ) ) - .5 ) * 1.3 - g + .0; m = min( m, dot( e, e ) ); } float corpo = smoothstep( .75, 1.0, y ) * ( 1.0 - cab ); c = mix( c, c * mix( 1.55, .62, smoothstep( .10, .42, m ) ), uEnf.y * corpo ); c = mix( c, uPonta.rgb, .35 * smoothstep( .1, .5, - p.z ) * 0.0 ); }

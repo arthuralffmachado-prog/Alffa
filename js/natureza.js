@@ -13,7 +13,7 @@ const NAT = {
   // valores compartilhados por todos os materiais
   tempo: { value: 0 }, ms: { value: 0 } /* 1 quando o alvo tem várias amostras por ponto */, jog: { value: new T.Vector3(0, -99, 0) }, // onde o herói pisa: o capim se abre
   olho: { value: new T.Vector3() }, nevoa: { value: new T.Color('#9db5a2') },
-  perto: { value: new T.Vector2(10, 14) }, fino: { value: 1 } /* 0 Leve, 1 Normal, 2 Alto */, afunda: { value: 0 } /* 1 no campo aberto do Nordeste */, maxLam: 3000, maxLonge: 5200, campos: new Map(), geos: {}
+  perto: { value: new T.Vector2(10, 14) }, fino: { value: 1 } /* 0 Leve, 1 Normal, 2 Alto */, afunda: { value: 0 } /* 1 no campo aberto do Nordeste */, maxLam: 5100, maxLonge: 5200, campos: new Map(), geos: {}
 };
 // cor de névoa que combina com este céu (sugestão para jogo.js; o horizonte do céu acompanha a cor que estiver em cena.fog)
 const NAT_NEVOA = '#b9b59a';
@@ -226,9 +226,13 @@ function natPedacoChao(a, b) { const L = 32, N1 = NS + 1, n1 = L + 1, P = new Fl
 /* ---------- céu ---------- */
 const NAT_SOL = DIR_SOL; // a mesma direção viva da luz, que muda com a hora (ciclo.js)
 // o panorama gira com o sol (uAr[2].w) e muda de cor com a hora (ceuCor); a serra fica parada
+// o arquivo traz duas imagens em cinza, uma sobre a outra: a luz nas nuvens e quanto elas cobrem. Aqui viram os dois canais de uma textura só
+function natCeuPar(t) { if (t.par) return t; const im = t.image, w = im.width, h = im.height / 2, c = document.createElement('canvas'), d = new Uint8Array(w * h * 2); c.width = w; c.height = 128; const g = c.getContext('2d', { willReadFrequently: true });
+  for (let k = 0; k < 2; k++) for (let y = 0; y < h; y += 128) { const n = Math.min(128, h - y); g.drawImage(im, 0, k * h + y, w, n, 0, 0, w, n); const q = g.getImageData(0, 0, w, n).data; for (let j = 0; j < n; j++) { let o = (h - 1 - y - j) * w * 2 + k; for (let i = 0, p = j * w * 4; i < w; i++, p += 4, o += 2) d[o] = q[p]; } }
+  const r = new T.DataTexture(d, w, h, T.RGFormat); r.wrapS = T.RepeatWrapping; r.wrapT = T.ClampToEdgeWrapping; r.magFilter = T.LinearFilter; r.minFilter = T.LinearMipmapLinearFilter; r.generateMipmaps = true; r.unpackAlignment = 1; r.anisotropy = 2; r.par = true; r.needsUpdate = true; return r; }
 function natCeu(cena) {
   // a foto cobre só a metade de cima; a serra é um panorama à parte (luz, distância, neve, cobertura) que se dissolve na névoa
-  const t = NAT.t.ceu; t.wrapT = NAT.t.serra.wrapT = T.ClampToEdgeWrapping; const g = new T.SphereGeometry(400, 48, 32), U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i), Math.max(.004, (U.getY(i) - .5) * 2));
+  const t = NAT.t.ceu = natCeuPar(NAT.t.ceu); t.wrapT = NAT.t.serra.wrapT = T.ClampToEdgeWrapping; const g = new T.SphereGeometry(400, 48, 32), U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i), Math.max(.004, (U.getY(i) - .5) * 2));
   const m = new T.MeshBasicMaterial({ map: t, side: T.BackSide, fog: false, depthWrite: false }), u = { uNevoa: NAT.nevoa, uSerra: { value: NAT.t.serra }, uRuido: { value: NAT.ruido } };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDir;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDir = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vDir; uniform vec3 uNevoa; uniform sampler2D uSerra, uRuido;\n${CICLO_CEU}`)
@@ -307,7 +311,7 @@ function natPerto(x, z, tudo) { const R = NAT.volta ||= { x: 1e9, z: 1e9, fila: 
 
 /* ---------- instâncias refeitas em volta da câmera ---------- */
 // distâncias de troca de detalhe (perto, médio, longe) e densidade do capim por qualidade
-const NAT_NIVEL = { Leve: { a: [13, 15], b: [36, 39], capim: .42, raio: 32, samb: 18, lam: [3.8, 5.6] }, Normal: { a: [18, 21], b: [47, 51], capim: 1, raio: 48, samb: 25, lam: [7, 10.5] }, Alto: { a: [30, 34], b: [72, 77], capim: 1.25, raio: 60, samb: 38, lam: [14, 19] } };
+const NAT_NIVEL = { Leve: { a: [13, 15], b: [36, 39], capim: .55, raio: 32, samb: 18, lam: [3.8, 5.6] }, Normal: { a: [18, 21], b: [47, 51], capim: 1, raio: 48, samb: 25, lam: [7, 10.5] }, Alto: { a: [30, 34], b: [72, 77], capim: 1.25, raio: 60, samb: 38, lam: [14, 19] } };
 const NAT_LARG = [.3206, .1935, .2315]; // meia largura dos impostores, em frações da altura
 
 /* ---------- carvalhos: três modelos, dois níveis de malha e, de longe, uma imagem com oito vistas. Só entram na placa quando o jogador chega a 250 m do primeiro ---------- */
@@ -356,7 +360,7 @@ function natInstancias(cena) {
   { const g = new T.InstancedBufferGeometry(), p = [], n = [], uv = [], id = []; // cartões soltos e inclinados, para o tufo não virar uma estrela visto de cima
     for (const [a, dx, dz, w, inc] of [[.2, .06, -.16, .95, .10], [1.35, -.2, .05, .8, -.12], [2.3, .17, .12, .85, .14], [2.95, -.05, .24, .75, -.08]]) { const c = Math.cos(a), s = Math.sin(a), b = p.length / 3; for (const [x, y] of [[-.5, 0], [.5, 0], [.5, .5], [-.5, .5]]) { const l = y * 2 * inc; p.push(x * w * c - s * l + dx, y * (.8 + w * .2), x * w * s + c * l + dz); n.push(-s * .3 * Math.sign(inc), 1, c * .3 * Math.sign(inc)); uv.push(x + .5, y * 2); } id.push(b, b + 1, b + 2, b, b + 2, b + 3); }
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(id);
-    const MAX = NAT.maxCapim = 16000; g.setAttribute('iPos', new T.InstancedBufferAttribute(new Float32Array(MAX * 4), 4).setUsage(T.DynamicDrawUsage)); g.setAttribute('iInf', new T.InstancedBufferAttribute(new Float32Array(MAX * 4), 4).setUsage(T.DynamicDrawUsage)); g.instanceCount = 0;
+    const MAX = NAT.maxCapim = 30000; g.setAttribute('iPos', new T.InstancedBufferAttribute(new Float32Array(MAX * 4), 4).setUsage(T.DynamicDrawUsage)); g.setAttribute('iInf', new T.InstancedBufferAttribute(new Float32Array(MAX * 4), 4).setUsage(T.DynamicDrawUsage)); g.instanceCount = 0;
     const m = new T.MeshStandardMaterial({ map: tx.capim, roughness: .8, side: T.DoubleSide, alphaTest: .38, alphaToCoverage: true }); m.envMapIntensity = .8; const u = { uMS: NAT.ms, uOlho: NAT.olho, uTempo: NAT.tempo, uRuido: { value: NAT.ruido }, uPerto: NAT.perto, uJog: NAT.jog, uIncl: { value: NAT.texIncl } };
     m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iPos, iInf; uniform vec3 uOlho, uJog; varying float vCel; ${NAT_INCL} varying vec3 vMundo; varying vec2 vAlt;\n${NAT_GLSL.vento}`)
         .replace('#include <uv_vertex>', '#include <uv_vertex>\nfloat ce = floor(iInf.y); vMapUv = vec2((uv.x + mod(ce, 4.)) * .25, 1. - (floor(ce / 4.) + 1. - uv.y * .97) * .25); float gc = cos(iPos.w), gs = sin(iPos.w);')
@@ -429,6 +433,9 @@ function natLote(i, j) { // vegetação baixa de um quadrado de 7 m, criada na p
     else if (k < 25) { if (mt > .5 && natPeso(x, z, 3) > .12 && t < .6 && livre(x, z)) miu.push(['cog', x, y - .004, z, g, .8 + e * 1.1, t]); }
     else { if (ya > -.55 && ya < .22 && ruido(x / 7 + 40, z / 7) > .44 && Math.abs(z + 24) > 3.5 && decl(x, z) < 1.15) miu.push(['junco', x, y - .03, z, g, .75 + e * .5, .8 + t * .4]); } }
   { const x = x0 + r() * NAT_LOTE, z = z0 + r() * NAT_LOTE, g = r() * 6.283, e = r(), t = r(), l = 1.6 + e * 1.9, cx = Math.cos(g), cz = -Math.sin(g); if (t < .16 && natPeso(x, z, 1) > .3 && [-.55, -.25, 0, .25, .55].every(k => livre(x + cx * l * k, z + cz * l * k))) miu.push(['tora', x, (altura(x + cx * l * .5, z + cz * l * .5) + altura(x - cx * l * .5, z - cz * l * .5)) / 2 + .03, z, g, .085 + e * .06, .85 + t, Math.atan2(altura(x + cx * l * .5, z + cz * l * .5) - altura(x - cx * l * .5, z - cz * l * .5), l), l]); }
+  // segunda semeadura: fecha os vãos do campo com relva baixa e veste o chão da mata com capim, trevo e samambaia miúda. Sorteio próprio, para não mudar o resto do lote
+  { const r = semente((i - 28) * 6151 + (j - 28 - 4 * SZ) * 60493 + 71); for (let k = 0; k < 190; k++) { const x = x0 + r() * NAT_LOTE, z = z0 + r() * NAT_LOTE, g = r() * 6.283, q = r(), e = r(), t = r(), w = r(), f = r(); const tr = natPeso(x, z, 0); if (tr > .34) continue; const mt = natPeso(x, z, 1), mg = natPeso(x, z, 2), tufo = suave(.30, .62, ruido(x / 3.1 + 17, z / 3.1 + 5)); if (q > (1 - suave(.10, .34, tr)) * (1 - .9 * mg) * lerp(1, .25 + .6 * tufo, mt) * (1 - natPeso(x, z, 3) * .6)) continue;
+    const y = altura(x, z); if (y - nivelPerto(x, z) < .2 || borda(x, z) < -16 || Math.hypot(altura(x + .8, z) - altura(x - .8, z), altura(x, z + .8) - altura(x, z - .8)) > 1.35 || natCoberto(x, z)) continue; const mata = mt > .4; c.push(x, y - .02, z, g, (.42 + e * .42) * (mata ? .92 : 1), mata && t > .90 ? 14 + (t * 90 | 0) % 2 : mata && t > .86 ? 12 : t < .62 ? (t * 97 | 0) % 4 : 13, w, f); } }
   // nos covis fica só capim baixo e ralo: nada que esconda o chefe
   if (CHEFOES.area(x0 + NAT_LOTE / 2, z0 + NAT_LOTE / 2, 6)) { const fora = (x, z, f = 0) => !CHEFOES.area(x, z, f), v = c.splice(0); for (let k = 0; k < v.length; k += 8) if (fora(v[k], v[k + 2]) || v[k + 5] < 6 || v[k + 5] > 13) { if (!fora(v[k], v[k + 2])) v[k + 4] *= .62; for (let q = 0; q < 8; q++) c.push(v[k + q]); } for (const l of [samb, gal]) l.splice(0, l.length, ...l.filter(t => fora(t[0], t[2], 1))); miu.splice(0, miu.length, ...miu.filter(t => t[0] !== 'tora' || fora(t[1], t[3], 3))); }
   const o = { x: x0 + NAT_LOTE / 2, z: z0 + NAT_LOTE / 2, c: new Float32Array(c), samb, gal, miu, fl }; NAT.lotes.set(k, o); return o; }

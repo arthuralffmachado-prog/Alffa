@@ -9,7 +9,7 @@ const RECURSOS = { itens: [], cache: {}, sempre: DADOS.npcs.map(n => n.corpo.esp
   // srgb: true só para cor (albedo). Normal, rugosidade e AO ficam lineares.
   tex(url, { srgb = false, rep = 1, aniso = 8, repete = true } = {}) {
     const k = url + srgb + rep + repete; if (this.cache[k]) return this.cache[k];
-    const t = this.cache[k] = new THREE.Texture(); if (repete) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = IMG.movel ? Math.min(aniso, 2) : aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    const t = this.cache[k] = new THREE.Texture(); if (repete) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = IMG.movel ? Math.min(aniso, 4) : aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     this._novo(url, async n => { const u = this._caminho(url), i = await (n % 2 ? fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => this._imagem(URL.createObjectURL(b))) : this._imagem(u)); t.image = i; t.needsUpdate = true; }); return t; },
   // devolve um objeto { gltf: null } preenchido após o carregamento. Sem texturas dentro do glb.
   malha(url) { const o = { gltf: null };

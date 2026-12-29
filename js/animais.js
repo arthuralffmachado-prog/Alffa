@@ -67,11 +67,14 @@ function materialBicho(X, v, semente) {
     troca('alphatest_fragment', ''); troca('roughnessmap_fragment', 'float roughnessFactor = roughness * orm.g;');
     troca('normal_fragment_begin', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
     troca('aomap_fragment', `{ float borda = pow( 1.0 - saturate( dot( normalize( vViewPosition ), normalize( vNormal ) ) ), 2.5 ) * orm.b;
-      reflectedLight.directDiffuse *= 1.0 + ${v.alfa ? '1.2' : '0.85'} * borda;
+      reflectedLight.directDiffuse *= 1.0 + ${v.alfa ? '1.2' : v.cavalo ? '0.25' : '0.85'} * borda;
       #if NUM_DIR_LIGHTS > 0
         // brilho que corre atravessado nos fios das mechas soltas; só onde o sol já bate, por isso respeita a sombra
         if ( vMapUv.y < 0.335 && vMapUv.x < 0.825 ) { float th = dot( tbn[ 1 ], normalize( directionalLights[ 0 ].direction + normalize( vViewPosition ) ) ), sq = 1.0 - th * th; sq *= sq; sq *= sq; sq *= sq; sq *= sq;
-          float bate = dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / ( dot( diffuseColor.rgb, vec3( 1.0 ) ) + 0.01 ); reflectedLight.directSpecular += ( diffuseColor.rgb * 1.4 + 0.035 ) * bate * sq * uFio * cp.g; }
+          float bate = dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / ( dot( diffuseColor.rgb, vec3( 1.0 ) ) + 0.01 ); reflectedLight.directSpecular += ( diffuseColor.rgb * 1.4 + 0.035 ) * bate * sq * uFio * cp.g; }${v.cavalo ? `
+        else { // pelo curto e assentado: brilho largo de cetim, da cor do próprio pelo
+          vec3 nb = normalize( mix( normalize( vNormal ), normal, 0.22 ) ); float br = pow( saturate( dot( nb, normalize( directionalLights[ 0 ].direction + normalize( vViewPosition ) ) ) ), 9.0 );
+          float bate = dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / ( dot( diffuseColor.rgb, vec3( 1.0 ) ) + 0.01 ); reflectedLight.directSpecular += ( diffuseColor.rgb * 0.36 + 0.005 ) * bate * br * orm.b; }` : ''}
       #endif
       // o céu azul não penetra no pelo: a sombra fica neutra, puxada para a cor do próprio pelo
       reflectedLight.indirectDiffuse *= orm.r * ( ${v.alfa ? '1.9 + 1.6' : '1.0 + 0.7'} * borda ) * mix( vec3( 1.0 ), vec3( ${v.sombra || '1.13, 1.0, 0.80'} ), orm.b ); reflectedLight.indirectSpecular *= orm.r * mix( vec3( 1.0 ), vec3( 0.62, 0.54, 0.44 ), orm.b ); }`);
@@ -144,7 +147,7 @@ function especieDe(tipo) {
       mordida: [[0, ...sobre(-.07, -.08, -.58, -.35)], [.30, ...sobre(-.01, .13, -.05, -.28)], [.50, ...sobre(-.155, -.23, -.91, -.03, 0, -.03)], [.62, ...sobre(-.150, -.21, -.89, -.04, .22, -.02)], [.74, ...sobre(-.150, -.21, -.89, -.04, -.22, -.02)], [.86, ...sobre(-.13, -.19, -.83, -.11, .12, 0)], [1, ...sobre(-.07, -.08, -.58, -.35)]].map(posa) }; }
   /* pastar: quanto dobrar pescoço e cabeça para o beiço encostar no capim em chão plano; em jogo cada bicho corrige pela altura do chão debaixo do focinho */
   if (urso) E.acoes = acoesDoUrso({ E, D, G, resolve, pernas, perna, rot }); if (alce) E.acoes = acoesDoAlce({ E, D, G, resolve, pernas, perna, rot }); if (cavalo) E.acoes = acoesDoCavalo({ E, D, G, resolve, pernas, perna, rot });
-  if (tipo !== 'lobo' && !urso && !raposa) { const K = tipo === 'boi' ? [-.95, -.40, .55] : alce ? [-.86, -.40, .10] : cavalo ? [-1.18, -.52, .55] : [-1.10, -.36, .42], b = new V(...E.fuco).sub(rep.cab); E.beico = b; let a = 1, menor = 9; E.dobraMax = 1.8; for (let m = .3; m <= (cavalo ? 2.1 : 1.8); m += .01) { quadro(-1, 0, new Float32Array(E.passo_), 0, 0, 3); G('pesc0', K[0] * m); G('pesc1', K[1] * m); G('cab', K[2] * m); for (const k of ['pesc0', 'pesc1', 'cab']) resolve(k); const y = t1.copy(b).applyQuaternion(est.cab.q).add(est.cab.p).y; if (y > menor) { E.dobraMax = m - .03; break; } menor = y; if (y > .012 + (F.pasto || 0)) a = m; } E.pasta = K; E.dobra = a; }
+  if (tipo !== 'lobo' && !urso && !raposa) { const K = tipo === 'boi' ? [-.95, -.40, .55] : alce ? [-.86, -.40, .10] : cavalo ? [-1.30, -.10, 1.00] : [-1.10, -.36, .42], b = new V(...E.fuco).sub(rep.cab); E.beico = b; let a = 1, menor = 9; E.dobraMax = 1.8; for (let m = .3; m <= (cavalo ? 2.1 : 1.8); m += .01) { quadro(-1, 0, new Float32Array(E.passo_), 0, 0, 3); G('pesc0', K[0] * m); G('pesc1', K[1] * m); G('cab', K[2] * m); for (const k of ['pesc0', 'pesc1', 'cab']) resolve(k); const y = t1.copy(b).applyQuaternion(est.cab.q).add(est.cab.p).y; if (y > menor) { E.dobraMax = m - .03; break; } menor = y; if (y > .012 + (F.pasto || 0)) a = m; } E.pasta = K; E.dobra = a; }
   return E; }
 
 /* ---------- golpes do urso ---------- */
