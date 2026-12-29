@@ -1,0 +1,151 @@
+# Créditos dos animais
+Gado das Terras Altas, cervo-vermelho, lobo e Lobo Alfa (mod/personagens/{boi,cervo,lobo}.json e tex/personagens/{boi,cervo,lobo}_*): modelos, pelagens e movimentos originais, feitos por script para o Alffa. Nenhum arquivo de terceiros foi usado.
+# Créditos dos heróis, terceira rodada
+
+Nenhum ativo externo novo fora do acervo já usado. Tudo abaixo foi refeito por script a partir de bases CC0.
+
+| Arquivo | Como foi feito | Base e licença |
+|---|---|---|
+| mod/personagens/humano-* | rosto remodelado com os alvos de forma, cabelo em fitas, trança, cílios, mãos completas | MakeHuman, https://github.com/makehumancommunity/makehuman (CC0 1.0) |
+| tex/personagens/humano_*_cor, _nor, _orm | poros, sardas, cicatriz, barba, sobrancelhas e raízes desenhadas fio a fio sobre a mistura das peles jovem, adulta e idosa | peles do MakeHuman, https://github.com/ffunch/vrm-avatar-maker, ASSETS.md (CC0 1.0) |
+| tex/personagens/cabelo.webp | fios por script; cílios do canto inferior: peça "eyelashes01" | MakeHuman, mesmo repositório (CC0 1.0) |
+| mod/personagens/bulldon-*, iguanilo-* | cabeças esculpidas por campo de distância; mãos do MakeHuman | própria; mãos CC0 1.0 |
+| tex/personagens/bulldon_*, iguanilo_* | pelo, escamas, dobras e oclusão assados da própria escultura | própria |
+| tex/personagens/roupa_* | couro gravado, bronze, lã e broche por script | calça e botas: Rehman Polanski, mesmo repositório (CC0 1.0) |
+| tex/personagens/capa_*, olhos.jpg | lã, bordado, desfiado e íris por script | própria |
+# Créditos · natureza, segunda rodada (gráficos A)
+Todos os ativos externos são CC0 1.0, baixados do espelho https://github.com/zuujis-cc0 (LICENSE CC0 e MANIFEST com a origem). Os demais arquivos de natureza seguem os créditos anteriores.
+
+| Arquivo no jogo | Ativo original | Autor / fonte | Licença |
+|---|---|---|---|
+| tex/natureza/chao*, camadas 1, 3, 4 e 5 | forrest_ground_01, grass_path_3, ganges_river_pebbles, forest_ground_04 | Poly Haven, https://polyhaven.com/a/<nome> | CC0 |
+| tex/natureza/chao*, camadas 2 e 6 | Ground082L, Grass004 | ambientCG, https://ambientcg.com/a/<nome> | CC0 |
+| tex/natureza/ceu (substitui sunflowers_puresky) | kloppenheim_06_puresky, recolorido | Poly Haven, https://polyhaven.com/a/kloppenheim_06_puresky | CC0 |
+| tex/natureza/ramos, longe | os mesmos fir_tree_01 e fir_sapling_medium, retocados | Poly Haven | CC0 |
+| tex/natureza/serra, agulhas; raízes, toras, tocos, cogumelos, pinhas, juncos, pedrinhas, capim distante | gerados por script ou código | próprio | - |
+
+Saíram do jogo: Ground082S, Ground103, Rock030, Grass003, sunflowers_puresky.
+# Créditos: gráficos B (luz, imagem, construções, itens, texturas dos heróis), segunda rodada
+
+Nenhum ativo externo novo. Tudo foi gerado por script a partir do que já estava creditado:
+
+| Arquivo | Como foi feito | Base |
+|---|---|---|
+| tex/construcoes/metal_n, metal_a | micro-riscos e amassados procedurais | Metal021, ambientCG (CC0) |
+| tex/construcoes/couro_n, couro_c, couro_a | grão de couro e vincos procedurais | Leather033A, ambientCG (CC0) |
+| tex/personagens/humano_*_cor, _nor, _orm | poros, sulcos dos lábios, manchas e oleosidade procedurais | pele CC0 do MakeHuman |
+| tex/personagens/bulldon_*_cor, _nor | pelo fino penteado na direção do pelo existente | própria |
+| tex/personagens/cabelo.webp, capa_cor, capa_nor | fios e lã por script | própria |
+
+js/imagem.js, js/luz.js: código próprio. As fórmulas ACES e AgX são as do three.js (MIT).
+# Créditos dos animais
+Boi, cervo e lobo (mod/personagens/{boi,cervo,lobo}.json e tex/personagens/{boi,cervo,lobo}_*): modelos, pelagens e movimentos originais, feitos por script para o Alffa. Nenhum arquivo de terceiros foi usado.
+# Créditos da natureza
+
+Todos os ativos externos são **CC0 1.0 (domínio público)**. Foram baixados do espelho https://github.com/zuujis-cc0 (cada repositório traz LICENSE CC0 e o MANIFEST com o endereço original) e modificados: assados em cartões, simplificados, recoloridos e reduzidos.
+
+| Arquivo no jogo | Ativo original | Autor / fonte | Licença |
+|---|---|---|---|
+| tex/natureza/ramos*, longe*, mod/natureza/arvores.json | fir_tree_01, fir_sapling_medium | Poly Haven, https://polyhaven.com/a/fir_tree_01 e /a/fir_sapling_medium | CC0 |
+| tex/natureza/casca* | pine_bark | Poly Haven, https://polyhaven.com/a/pine_bark | CC0 |
+| tex/natureza/capim | grass_medium_01, celandine_01, dandelion_01, periwinkle_plant, shrub_sorrel_01, fern_02 | Poly Haven, https://polyhaven.com/a/<nome> | CC0 |
+| tex/natureza/samambaia, plantas.json (samambaia) | fern_02 | Poly Haven, https://polyhaven.com/a/fern_02 | CC0 |
+| tex/natureza/pedra*, plantas.json (pedra) | rock_moss_set_02 | Poly Haven, https://polyhaven.com/a/rock_moss_set_02 | CC0 |
+| tex/natureza/galho*, plantas.json (galho) | dry_branches_medium_01 | Poly Haven, https://polyhaven.com/a/dry_branches_medium_01 | CC0 |
+| tex/natureza/arbusto*, plantas.json (arbusto) | searsia_lucida | Poly Haven, https://polyhaven.com/a/searsia_lucida | CC0 |
+| tex/natureza/chao* (camadas 1 e 4) | forrest_ground_01, ganges_river_pebbles | Poly Haven, https://polyhaven.com/a/<nome> | CC0 |
+| tex/natureza/chao* (camadas 2, 3, 5 e 6) | Ground082S, Ground103, Rock030, Grass003 | ambientCG, https://ambientcg.com/a/<nome> | CC0 |
+| tex/natureza/ceu | sunflowers_puresky | Poly Haven, https://polyhaven.com/a/sunflowers_puresky | CC0 |
+| tex/natureza/agua-n | gerada por script (espectro de ondas) | próprio | - |
+| lâminas de capim, frutos, tronco e ruído | gerados por código | próprio | - |
+
+Ferramentas usadas só na preparação: meshoptimizer e gltfpack (MIT, Arseny Kapoulkine).
+
+# Créditos: construções, objetos e itens
+
+Todo o material externo é CC0 1.0 (domínio público). Os arquivos foram baixados do espelho https://github.com/zuujis-cc0 (cada repositório traz o texto da licença CC0 e um MANIFEST com a origem de cada arquivo). CC0 não exige crédito; fica registrado por transparência.
+
+## Texturas (tex/construcoes/)
+| Arquivo | Original | Autor / fonte | Repositório do espelho |
+|---|---|---|---|
+| pedra_* | rock_boulder_dry | Poly Haven, https://polyhaven.com/a/rock_boulder_dry | polyhaven-textures-stone-3 |
+| muro_* | castle_wall_varriation | Poly Haven, https://polyhaven.com/a/castle_wall_varriation | polyhaven-textures-stone |
+| madeira_* | rough_wood | Poly Haven, https://polyhaven.com/a/rough_wood | polyhaven-textures-wood-3 |
+| casca_* | bark_brown_02 | Poly Haven, https://polyhaven.com/a/bark_brown_02 | polyhaven-textures-wood |
+| pano_* | rough_linen | Poly Haven, https://polyhaven.com/a/rough_linen | polyhaven-textures-textiles-and-leather-2 |
+| metal_* | Metal021 | ambientCG, https://ambientcg.com/a/Metal021 | ambientcg-materials-metal |
+| couro_* | Leather033A | ambientCG, https://ambientcg.com/a/Leather033A | ambientcg-materials-leather-2 |
+| musgo_c | Moss002 | ambientCG, https://ambientcg.com/a/Moss002 | ambientcg-materials-more-4 |
+| folhas | LeafSet016 (carvalho) e LeafSet017 (hera) | ambientCG, https://ambientcg.com/a/LeafSet016 e /LeafSet017 | ambientcg-atlases |
+| bau_* | treasure_chest (madeira recolorida com rough_wood) | Poly Haven, https://polyhaven.com/a/treasure_chest | polyhaven-models-containers-and-storage |
+| aderecos_* (atlas) | wooden_axe, cross_pein_hammer, rock_moss_set_02, food_apple_01, wine_barrel_01, wooden_bucket_01, wooden_crate_01, wooden_lantern_01 | Poly Haven, https://polyhaven.com/a/<nome> | polyhaven-models-* |
+| aderecos_* (topo de tora) | TreeEnd003 | ambientCG, https://ambientcg.com/a/TreeEnd003 | ambientcg-materials-more-8 |
+| aderecos_* (carne e osso) | gerada por script para o Alffa | própria | |
+
+As texturas foram redimensionadas, recoloridas e convertidas para webp. Os ramos de folhas foram compostos a partir das folhas fotografadas.
+
+## Malhas (mod/construcoes/)
+- bau.json: treasure_chest, Poly Haven (CC0), simplificado.
+- aderecos.json: os modelos Poly Haven (CC0) listados acima, simplificados e com uv no atlas.
+
+Todo o resto (torres, muros, telhados, cabana, ponte, carroça, carvalho, menires, espada, arco, tocha, flecha, fogo, estandarte) é construído pelo código do próprio jogo.
+
+# Créditos · personagens e animais
+
+| Arquivos | Origem | Autor | Endereço | Licença |
+|---|---|---|---|---|
+| mod/personagens/humano-*, iguanilo-*, bulldon-* (corpo, mãos, rosto humano e pesos dos ossos, remodelados) | Malha base, alvos de forma e pesos do MakeHuman | Equipe MakeHuman | https://github.com/makehumancommunity/makehuman (LICENSE.ASSETS.md) | CC0 1.0 |
+| tex/personagens/humano_*_cor.jpg (pele, muito alterada) | Peles "young caucasian female" e "middleage caucasian male" | Equipe MakeHuman | https://github.com/ffunch/vrm-avatar-maker (ASSETS.md) | CC0 1.0 |
+| Túnica, calça e botas dentro das malhas dos heróis; calça e botas também na textura roupa_cor.jpg (regraduada) | Viking tunic, Viking trousers, Viking boots | Rehman Polanski | https://github.com/ffunch/vrm-avatar-maker (ASSETS.md) | CC0 1.0 |
+
+Todo o resto foi feito por script para o Alffa: cabeças do bulldon e do iguanilo, cauda, crista, cabelo e trança, capa e manto
+(simulação de tecido), cachecol, ombreiras, braçadeiras, correias, broche, espada das costas, couro gravado, os três animais,
+as texturas deles, as animações e a física da capa.
+# Créditos do ambiente, quarta rodada
+Todos os ativos externos são CC0 1.0, baixados do espelho https://github.com/zuujis-cc0 (LICENSE CC0 e MANIFEST com o endereço original de cada arquivo) e retrabalhados por script (compo.py, chao.py, rochas.py, obra.py).
+
+| Arquivo no jogo | Ativo original | Autor / fonte | Licença |
+|---|---|---|---|
+| tex/natureza/chao*, bases | forrest_ground_01, forest_leaves_03, grass_path_3, brown_mud, ganges_river_pebbles, forest_ground_04, river_small_rocks | Poly Haven, https://polyhaven.com/a/<nome> | CC0 |
+| tex/natureza/chao*, bases | Ground048, Grass003, Grass004 | ambientCG, https://ambientcg.com/a/<nome> | CC0 |
+| tex/natureza/chao*, folhas, agulhas e capim espalhados | LeafSet011, LeafSet012, LeafSet030, PineNeedles001, Foliage001 | ambientCG, https://ambientcg.com/a/<nome> | CC0 |
+| tex/natureza/pedra*, tex/construcoes/aderecos_* (rochas), pedra_* | mossy_rock, rock_boulder_dry, sobre as pedras rock_moss_set_02 já creditadas | Poly Haven | CC0 |
+| tex/natureza/casca*, tex/construcoes/casca_c | pine_bark, bark_brown_02 (relevo) | Poly Haven | CC0 |
+| tex/construcoes/muro_*, madeira_*, aderecos_* (madeiras) | os mesmos já usados (castle_wall_varriation, rough_wood e outros), envelhecidos | Poly Haven | CC0 |
+| tex/construcoes/musgo_c, tex/natureza/agulhas, gravetos, seixos, rachaduras, líquen, estandarte | gerados por script ou código | próprio | - |
+# Créditos dos seres, quarta rodada
+Nenhum ativo externo novo. Animais, cabeças do Iguanilo e do Bulldon, cabelo, capa e couro foram refeitos por script sobre as bases já creditadas (MakeHuman e Rehman Polanski, CC0 1.0).
+
+Flores dos campos (tex/natureza/flores.webp): desenhadas por script próprio (sem imagem de terceiros).
+# Créditos do ambiente, quarta rodada
+Todos os ativos externos são CC0 1.0, baixados do espelho https://github.com/zuujis-cc0 (LICENSE CC0 e MANIFEST com o endereço original de cada arquivo) e retrabalhados por script (compo.py, chao.py, rochas.py, obra.py).
+
+| Arquivo no jogo | Ativo original | Autor / fonte | Licença |
+|---|---|---|---|
+| tex/natureza/chao*, bases | forrest_ground_01, forest_leaves_03, grass_path_3, brown_mud, ganges_river_pebbles, forest_ground_04, river_small_rocks | Poly Haven, https://polyhaven.com/a/<nome> | CC0 |
+| tex/natureza/chao*, bases | Ground048, Grass003, Grass004 | ambientCG, https://ambientcg.com/a/<nome> | CC0 |
+| tex/natureza/chao*, folhas, agulhas e capim espalhados | LeafSet011, LeafSet012, LeafSet030, PineNeedles001, Foliage001 | ambientCG, https://ambientcg.com/a/<nome> | CC0 |
+| tex/natureza/pedra*, tex/construcoes/aderecos_* (rochas), pedra_* | mossy_rock, rock_boulder_dry, sobre as pedras rock_moss_set_02 já creditadas | Poly Haven | CC0 |
+| tex/natureza/casca*, tex/construcoes/casca_c | pine_bark, bark_brown_02 (relevo) | Poly Haven | CC0 |
+| tex/construcoes/muro_*, madeira_*, aderecos_* (madeiras) | os mesmos já usados (castle_wall_varriation, rough_wood e outros), envelhecidos | Poly Haven | CC0 |
+| tex/construcoes/musgo_c, tex/natureza/agulhas, gravetos, seixos, rachaduras, líquen, estandarte | gerados por script ou código | próprio | - |
+# Créditos dos seres, quarta rodada
+Nenhum ativo externo novo. Animais, cabeças do Iguanilo e do Bulldon, cabelo, capa e couro foram refeitos por script sobre as bases já creditadas (MakeHuman e Rehman Polanski, CC0 1.0).
+
+# Créditos do Nordeste (Campos do Levante), sexta rodada
+Nenhum ativo externo novo. Os três carvalhos (mod/regioes/nordeste-carvalho.json) e as imagens deles vistos de longe (tex/regioes/nordeste-carvalho-longe*.webp) foram gerados por script próprio; folhas e casca são as mesmas texturas de tex/construcoes/ já creditadas acima.
+# Créditos do urso, sexta rodada
+Nenhum ativo externo novo. Malha, pelagem e texturas do Urso-Cinzento, a Maça, a toca e os sons foram feitos por script próprio.
+
+# Planalto do Sul e cavernas (sétima rodada)
+- tex/regioes/planalto-cantaria_{c,n,a}.webp e tex/regioes/caverna-rocha_{c,n}.webp: feitas por programa para este jogo (textura_cantaria.py e textura_caverna.py) a partir das texturas "pedra" e "musgo" de tex/construcoes, já creditadas neste arquivo. Nenhum ativo novo de fora.
+- Relevo, ruínas, malha das cavernas, estalactites, raízes, cogumelos, água e sons: gerados por código, sem modelos externos.
+
+# Créditos: alce e peru
+Alce (mod/personagens/alce.json, tex/personagens/alce_*) e peru-selvagem (mod/aves/peru.json, tex/aves/peru_*): modelos, pelagem, penas, movimentos e vozes originais, feitos por script para o Alffa. Nenhum arquivo de terceiros foi usado.
+
+Ligação direta entre aparelhos (js/rede.js): Trystero 0.27.0, de Dan Motzenbecker, licença MIT. https://github.com/dmotz/trystero
+Inclui @noble/secp256k1, de Paul Miller, licença MIT.
+
+# Créditos: raposa-vermelha e cavalo
+Raposa-vermelha (mod/personagens/raposa.json, tex/personagens/raposa_*) e cavalo (mod/personagens/cavalo.json, tex/personagens/cavalo_*): modelos, pelagens, movimentos, montaria, assobio e vozes originais, feitos por script para o Alffa. Nenhum arquivo de terceiros foi usado.

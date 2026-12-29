@@ -1,0 +1,57 @@
+// ALFFA · regiões em volta da área central. Cada arquivo de js/regioes/ chama REGIOES.define(id, dados) e o resto (terreno, mata, água,
+// mapa, baús, animais) sai desses dados. Formato completo e exemplos: GUIA-REGIOES.md. Aqui ficam a divisão do mundo, as consultas e as peças de construção.
+const REGIOES = { ordem: ['norte', 'leste', 'sul', 'oeste', 'nordeste', 'planalto'], lista: [], por: {}, obras: [],
+  define(id, r) { r.id = id; if (r.carvalhos) r.clareiras = [...r.clareiras || [], ...r.carvalhos.map(([x, z, h]) => ({ x, z, r: h * .62 }))]; this.por[id] = r; this.lista[this.ordem.indexOf(id)] = r; for (const l of r.locais || []) DADOS.locais.push(l); for (const o of r.construcoes || []) this.obras.push({ ...o, regiao: id }); },
+
+  /* ---------- divisão do mundo: diagonais onduladas, com 44 m de mistura entre vizinhas ---------- */
+  w: [0, 0, 0, 0, 0, 0],
+  pesos(x, z) { const w = this.w, q = (ruido(x / 60 + 11, z / 60 + 3) - .5) * 50, v = [-z + q, x - q, z + q, -x - q]; let s = 0; for (let i = 0; i < 4; i++) { let m = -1e9; for (let j = 0; j < 4; j++) if (j !== i && v[j] > m) m = v[j]; w[i] = suave(-22, 22, v[i] - m); s += w[i]; } for (let i = 0; i < 4; i++) w[i] /= s; const n = w[4] = this.nordeste(x, z); if (n > 0) for (let i = 0; i < 4; i++) w[i] *= 1 - n; const p = w[5] = noPlanalto(x, z); if (p > 0) for (let i = 0; i < 5; i++) w[i] *= 1 - p; return w; }, // o Planalto entra por cima, do alto da escarpa para o sul (terreno.js)
+  // o Nordeste fica além da serra do Covil: entra por cima das outras, só depois das duas passagens (x 114 ao norte, z -161 a leste)
+  nordeste(x, z) { return x < 110 || z > -155 ? 0 : suave(-14, 16, Math.min(x - 128 - 14 * suave(-280, -292, z), -z - 175, (x - z - 400) * .7)); },
+  em(x, z) { if (Math.max(Math.abs(x), Math.abs(z)) <= CENTRO + 12) return 'centro'; const w = this.pesos(x, z); let m = 0; for (let i = 1; i < 6; i++) if (w[i] > w[m]) m = i; return this.ordem[m]; },
+
+  /* ---------- consultas (usadas ao plantar cada pedaço, não a cada quadro) ---------- */
+  // campos perto de um quadrado de lado S com canto em x0, z0
+  camposEm(x0, z0, S) { this.todosCampos ||= this.lista.flatMap(r => (r.campos || []).map(c => ({ rz: c.rx, giro: 0, capim: 1.35, denso: 1, ...c }))); return this.todosCampos.filter(c => { const R = Math.max(c.rx, c.rz) * 1.35 + 4; return c.x + R > x0 && c.x - R < x0 + S && c.z + R > z0 && c.z - R < z0 + S; }); },
+  // quanto o ponto está dentro do campo (0 a 1), com a borda recortada pela mata
+  noCampo(c, x, z) { if (c.forma) return c.forma(x, z); /* campo que não é elipse */ const dx = x - c.x, dz = z - c.z, a = Math.cos(c.giro), b = Math.sin(c.giro), q = Math.hypot((dx * a + dz * b) / c.rx, (dz * a - dx * b) / c.rz) + (ruido(x / 14 + 2, z / 14 + 60) - .5) * .5; return suave(1.04, .84, q); },
+  campo(x, z, L = this.camposEm(x, z, 0)) { let m = 0, melhor = null; for (const c of L) { const v = this.noCampo(c, x, z); if (v > m) { m = v; melhor = c; } } this.qualCampo = melhor; return m; },
+  mata(x, z) { const w = this.pesos(x, z); let d = 0; for (let i = 0; i < 6; i++) if (w[i] > 0) { const m = this.lista[i]?.mata ?? 1; d += w[i] * (typeof m === 'function' ? m(x, z) : m); } return d; },
+  limpo(x, z, f = 0) { return this.lista.some(r => (r.clareiras || []).some(c => Math.hypot(x - c.x, z - c.z) < c.r + f)); },
+  // espécie de flor sorteada por peso: { margarida: .6, botao: .4 }
+  sorteia(esp, r) { let s = 0; for (const k in esp) s += esp[k]; r *= s; for (const k in esp) if ((r -= esp[k]) <= 0) return FLORES.indexOf(k); return 0; } };
+// região central: só enfeite leve à beira das trilhas antigas (flores e pedras miúdas), nada que mude chão, árvores ou colisão
+REGIOES.centro = { flores: [[6, 30, 5, 'margarida', 'botao'], [-4.5, 52, 4, 'campanula', 'margarida'], [6.5, 112, 5, 'milefolio', 'margarida'], [-4, 142, 5, 'botao', 'milefolio'], [6, -72, 4.5, 'campanula', 'milefolio'], [-4.5, -101, 5, 'margarida', 'botao'], [6, -139, 5, 'milefolio', 'cardo'], [38, -30, 4, 'margarida', 'campanula'], [68, -18.5, 5, 'botao', 'margarida'], [122, -30, 5, 'milefolio', 'papoula'], [-53, -18.5, 4.5, 'margarida', 'botao'], [-82, -30, 5, 'campanula', 'milefolio'], [-133, -18, 5, 'margarida', 'cardo'], [42, 85, 5, 'botao', 'margarida'], [74, 73, 4, 'campanula', 'milefolio'], [134, 85.5, 5, 'margarida', 'papoula'], [-66, 73.5, 5, 'milefolio', 'botao'], [-122, 84.5, 5, 'campanula', 'margarida'], [-150, 73, 4.5, 'botao', 'cardo']].map(([x, z, r, a, b], i) => ({ x, z, r, denso: .42 + i % 3 * .06, flores: { [a]: .7, [b]: .3 } })) };
+REGIOES.centro.pedras = REGIOES.centro.flores.flatMap((f, i) => [0, 1, 2].map(k => [f.x + (hash(i, k + 3) - .5) * f.r * 1.7, f.z + (hash(i, k + 13) - .5) * f.r * 1.7, .16 + hash(i, k + 23) * .2])).filter(([x, z]) => trilhasVelhas(x, z) > 2.2);
+REGIOES.manchas = function () { return this.todasManchas ||= [...this.centro.flores, ...this.lista.flatMap(r => r.flores || [])]; };
+const FLORES = ['margarida', 'botao', 'campanula', 'papoula', 'cardo', 'milefolio']; // ordem das células em tex/natureza/flores.webp
+// por onde as trilhas e o rio saem da região central: a trilha nova começa nestes dois pontos, em linha reta
+const SAIDAS = { norte: [[1.5, -166], [1.8, -200]], sul: [[.5, 166], [.8, 200]], lesteN: [[166, -25.4], [200, -25]], lesteS: [[166, 79.8], [200, 80]], oesteN: [[-166, -22.6], [-200, -23]], oesteS: [[-166, 78.2], [-200, 78]],
+  rioNorte: { x: -31.5, z: -188, n: 0, l: 8.4, f: 3.1 }, rioSul: { x: -30.8, z: 188, n: 0, l: 8.4, f: 3.1 } }; // último ponto do rio do norte e primeiro do sul
+
+/* ---------- peças de construção para as regiões: chegam prontas em faz(K) ---------- */
+// "o" é a Obra (construcoes.js): o.bloco, o.barra, o.tubo, o.modelo, o.grade. Tudo aqui já cria o colisor junto com o desenho.
+const pecasDaRegiao = cena => { const K = { cena,
+  // monta um grupo que some além da névoa. faz(o): o grosso; miudos(o): peças que somem a 48 m; volumes: caixas [x, y, z, w, h, d, giroZ] que fazem a sombra no lugar do desenho
+  local: (x, z, faz, miudos, volumes, op) => obraLocal(cena, x, z, faz, miudos, volumes, { regiao: true, ...op }),
+  parede: (x, z, w, h, d) => caixaCol(x, altura(x, z) + h / 2, z, w, h, d), viga: (x, y, z, w, h, d) => caixaCol(x, y, z, w, h, d), redondo: (x, z, r, h) => { const y = altura(x, z); return colisor({ x, z, r, y0: y - 5, y1: y + h }); },
+  // colisor ao longo de uma linha em qualquer ângulo
+  linha(x0, z0, x1, z1, esp, h) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / (esp * .8))); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, i / n), y = altura(x, z), H = typeof h === 'function' ? h(i / n * L) : h; if (H > .5) colisor({ x, z, r: esp / 2, y0: y - 2, y1: y + H }); } },
+  // muro de pedra em ruínas, em qualquer ângulo. alturas: [[metros ao longo, altura], ...]
+  muro(o, x0, z0, x1, z1, alturas, esp = .7) { muroPedra(o, x0, z0, x1, z1, esp, alturas, { ruina: true, rug: .07 }); K.linha(x0, z0, x1, z1, esp, d => { let i = 1; while (i < alturas.length - 1 && d > alturas[i][0]) i++; const [a, b] = [alturas[i - 1], alturas[i]]; return lerp(a[1], b[1], lim((d - a[0]) / (b[0] - a[0] || 1), 0, 1)); }); },
+  // casa abandonada, sem telhado: quatro paredes quebradas com vão de porta em +z (ou -z). w, d: medidas; h: altura média; s: semente
+  casa(o, x, z, w, d, h = 2.4, s = 1, porta = 1) { const p = (L, k) => { const n = Math.max(3, Math.round(L / 1.3)); return Array.from({ length: n + 1 }, (_, i) => [L * i / n, Math.max(.35, h * (.35 + .8 * ruido(i * .55 + s * 7 + k * 5, s * 3 + k)))]); }, a = w / 2, b = d / 2, v = .75;
+    K.muro(o, x - a, z - porta * b, x + a, z - porta * b, p(w, 1)); K.muro(o, x - a, z - b, x - a, z + b, p(d, 2)); K.muro(o, x + a, z - b, x + a, z + b, p(d, 3)); K.muro(o, x - a, z + porta * b, x - v, z + porta * b, p(a - v, 4)); K.muro(o, x + v, z + porta * b, x + a, z + porta * b, p(a - v, 5));
+    entulho(o, x + a * .5, z - porta * b * .5, 12, 1.5, .5); entulho(o, x - a - .8, z + b * .4, 9, 1.1, .5); telhasCaidas(o, x, z, w * .8, d * .8, 16); const y = altura(x, z); tora(o, [x - a * .7, y + .16, z - b * .5], [x + a * .4, altura(x + a * .4, z + b * .3) + .5, z + b * .3], .13, .11, { mus: .5 }); },
+  cerca: (o, x, z, n, dx, dz) => cercaRustica(o, x, z, n, dx, dz), // só ao longo de x ou de z (dx ou dz = 0)
+  // fogueira apagada há muito tempo: a região não tem ninguém
+  cinzas(o, x, z) { const y = altura(x, z); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28 + o.ale(-.15, .15), R = o.ale(.6, .8), X = x + Math.cos(a) * R, Z = z + Math.sin(a) * R; o.modelo('rocha' + i % 7, mz(X, altura(X, Z) - .03, Z, o.r() * 6, 0, 0, o.ale(.18, .3)), '#a59c8c'); } for (let i = 0; i < 4; i++) { const a = i * 1.7; tora(o, [x + Math.cos(a) * .42, y + .06, z + Math.sin(a) * .42], [x - Math.cos(a + .4) * .3, y + .1, z - Math.sin(a + .4) * .3], .06, .05, { mat: 'casca', cor: '#2b2521', lados: 7, segs: 2, o: { corTopo: '#2a2420' } }); } },
+  // ponte de tábuas em qualquer ângulo, plana, com corrimão de varas. As pontas devem estar em terra; y: altura do piso (se faltar, a da ponta mais alta)
+  ponte(x0, z0, x1, z1, larg = 2.6, y = Math.max(altura(x0, z0), altura(x1, z1)) + .16) { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, P = (s, l, h = 0) => [x0 + ux * s - uz * l, y + h, z0 + uz * s + ux * l], eixo = Math.min(Math.abs(ux), Math.abs(uz)) < .02;
+    if (eixo) caixaCol((x0 + x1) / 2, y - .1, (z0 + z1) / 2, Math.abs(ux) > .5 ? L : larg, .24, Math.abs(ux) > .5 ? larg : L); else for (let s = .4; s < L; s += .7) for (let l = -larg / 2 + .45; l <= larg / 2 - .4; l += .6) { const p = P(s, l); caixaCol(p[0], y - .1, p[2], .95, .24, .95); }
+    for (const q of [-1, 1]) for (let s = 0; s <= L; s += .5) { const p = P(s, q * larg / 2); caixaCol(p[0], y + .55, p[2], .2, 1.1, .2); }
+    K.local((x0 + x1) / 2, (z0 + z1) / 2, o => { const n = Math.round(L / .3); for (let i = 0; i < n; i++) { const s = (i + .5) * L / n; if (hash(i, L * 9 | 0) < .04) continue; o.barra('madeira', [P(s, -larg / 2 - o.ale(0, .08), o.ale(-.012, .012)), P(s, larg / 2 + o.ale(0, .08), o.ale(-.012, .012))], L / n - .025, .07, { cor: ['#a08a72', '#8d7860', '#b09a80', '#7f6b56'][o.r() * 4 | 0], v: .18, segs: 2, tort: .012, mus: .25 }); }
+      for (const l of [-larg * .36, larg * .36]) tora(o, P(-.4, l, -.18), P(L + .4, l, -.18), .14, .13, { segs: 6, lados: 9, tort: .2, mus: .35 }); const m = Math.max(2, Math.round(L / 2.6)); for (let i = 0; i <= m; i++) for (const q of [-1, 1]) { const s = L * i / m, a = P(s, q * larg / 2); tora(o, [a[0], Math.max(altura(a[0], a[2]) - .4, y - 6), a[2]], [a[0], y + 1.12 + o.ale(0, .08), a[2]], .1, .085, { segs: 3, lados: 8, mus: .4 }); if (i < m && hash(i * 3 + q, L | 0) > .12) tora(o, P(s - .1, q * larg / 2, 1.0), P(s + L / m + .1, q * larg / 2, 1.0 + o.ale(-.05, .05)), .05, .045, { lados: 7, segs: 4, tort: .4, mus: .15 }); } }); } }; return K; };
+// ergue as construções das regiões perto do jogador: uma por vez enquanto ele caminha, todas de uma vez se ele apareceu ali de repente
+function ergueObras(x, z, tudo) { const F = FILA_OBRA, K = REGIOES.pecas ||= pecasDaRegiao(cena); if (tudo) F.anda(1e9); else if (F.l.length) { F.anda(3); return true; }
+  for (const o of REGIOES.obras) if (!o.feita) { const d = Math.hypot(o.x - x, o.z - z); if (d < (tudo ? 160 : 190)) { o.feita = true; F.aosPoucos = !tudo && d > 115; try { o.faz(K); } finally { F.aosPoucos = false; } if (!tudo) return true; } } return false; }

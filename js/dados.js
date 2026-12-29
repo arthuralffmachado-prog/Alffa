@@ -1,0 +1,160 @@
+// ALFFA · dados do jogo. Mude os números aqui para equilibrar a partida.
+const DADOS = {
+  jogador: { vida: 200, estamina: 100, andar: 4.2, correr: 7, pulo: 5.6, gravidade: 15,
+    gastoCorrida: 11, recuperaEstamina: 15, gastoGolpe: 9, folego: 20,
+    fomePorSegundo: 0.09, sedePorSegundo: 0.14, danoPrivacao: 2, curaPorSegundo: 0.8 },
+  // Bloqueio: segurar mantém a guarda. arco: graus cobertos à frente; os segundos valem a partir do toque
+  bloqueio: { arco: 120, velocidade: .45, gastoPorSegundo: 3, minimo: 6, // minimo: estamina para erguer a guarda
+    perfeito: .2, folga: .5,        // defesa perfeita: até este tempo depois de erguer; folga: descanso exigido entre duas tentativas
+    atordoa: 1.3, atordoaChefe: 1.5, devolve: 12, // devolve: estamina ganha na defesa perfeita
+    quebra: .95, reduzQuebra: .5,   // guarda quebrada: tempo de desequilíbrio e fração da redução que ainda vale naquele golpe
+    // reduz: parte do dano que a guarda segura; gasto: estamina por golpe de 20 de dano (golpe mais forte gasta mais)
+    itens: { espada: { reduz: .80, gasto: 15 }, machado: { reduz: .72, gasto: 18 }, maca: { reduz: .74, gasto: 17 }, tocha: { reduz: .55, gasto: 21 }, arco: { reduz: .35, gasto: 26 }, maos: { reduz: .30, gasto: 26 } } },
+  // Esquiva: rolamento na direção do movimento, ou passo curto (parado, de costas, na água rasa e em primeira pessoa)
+  esquiva: { gasto: 18, recarga: .25, invulDe: .03, invulAte: .36, // segundos sem levar dano, contados do início
+    espera: .3,                     // um toque dado cedo demais ainda vale por este tempo
+    rola: { dur: .72, dist: 4.1 }, passo: { dur: .44, dist: 2.5 }, desnivel: .7, aguaMax: .55 }, // para antes de quedas e de água mais funda que isto
+  multiplicadorCabeca: 1.6,
+  salvarACada: 20,
+  ciclo: { inicio: 9, dia: 15, noite: 6, amanhece: 5, anoitece: 19 }, // minutos reais do dia (com aurora e entardecer) e da noite; horas do jogo em que cada um começa
+  especies: {
+    humano:   { nome: 'Humano',   rotuloCor: 'Cor de pele',     cores: ['#f3cfac','#e5aa82','#bd7e52','#9a5a36','#75402a','#4a271f'] },
+    iguanilo: { nome: 'Iguanilo', rotuloCor: 'Cor das escamas', cores: ['#b8cb7a','#8fb35c','#5f8443','#386553','#41788c','#ad6a3e'] },
+    bulldon:  { nome: 'Bulldon',  rotuloCor: 'Cor da pelagem',  cores: ['#efddba','#dbb781','#ab7a4b','#87503a','#6d6f77','#39373a'] }
+  },
+  // tipo: corpo | arco | comida
+  itens: {
+    espada:  { nome: 'Espada',  tipo: 'corpo', dano: 90, dtipo: 'Corte', tempo: 1.2, alcance: 2.2 },
+    machado: { nome: 'Machado', tipo: 'corpo', dano: 85, dtipo: 'Corte', tempo: 1.0, alcance: 2.0 },
+    maca:    { nome: 'Maça', tipo: 'corpo', dano: 92, dtipo: 'Esmagamento', tempo: 1.35, alcance: 2.0 },
+    tocha:   { nome: 'Tocha',   tipo: 'corpo', dano: 35, dtipo: 'Chamas', tempo: 1.0, alcance: 1.8 },
+    arco:    { nome: 'Arco',    tipo: 'arco',  dano: 55, dtipo: 'Perfuração', tempo: 1.7, velocidade: 42 },
+    fruta:   { nome: 'Fruta',   tipo: 'comida', fome: 18, sede: 6, vida: 4 },
+    carne:   { nome: 'Carne',   tipo: 'comida', fome: 35, sede: 0, vida: 8 },
+    // troféu: não vai para a barra; vale só por estar no inventário. danoAnimais soma ao dano causado a animais e feras
+    presa:   { nome: 'Presa do Alfa', tipo: 'trofeu', danoAnimais: .08, efeito: '+8% de dano contra animais',
+      desc: 'Arrancada do Lobo Alfa no covil. O cheiro dela ainda assusta a mata.' },
+    // empurra: até quantos metros um golpe de Esmagamento lança um inimigo muito leve; o peso de cada bicho (animais.peso, em kg) reduz isso
+    garra:   { nome: 'Garra Bruta', tipo: 'trofeu', empurra: 4.5, efeito: 'Golpes de Esmagamento empurram o inimigo; quanto mais leve, mais longe',
+      desc: 'Arrancada do Urso-Cinzento Dominante. Ainda parece pesar tanto quanto a pata dele.' }
+  },
+  inicio: { itens: { espada: 1, fruta: 3 }, barra: ['espada', 'fruta', null, null], ouro: 0 },
+  atributos: [
+    ['forca', 'Força', '+10% de dano físico e de força para empurrar.'],
+    ['energia', 'Energia', '+15 de estamina e +4 s de fôlego.'],
+    ['agilidade', 'Agilidade', '+6% de velocidade ao correr e +4% nas ações.'],
+    ['qi', 'Qi', '+15% de experiência por descoberta, coleta e caça.'],
+    ['astucia', 'Astúcia', '+12% no dano de arco, armas de fogo e magia.'],
+    ['durabilidade', 'Durabilidade', 'Reduz o dano recebido e a lentidão causada pela dor.']
+  ],
+  pontosPorNivel: 1,
+  xpParaNivel: n => 100 * n,
+  xp: { bau: 30, descoberta: 40, fruta: 5 },
+  resistencias: ['Esmagamento','Corte','Perfuração','Chamas','Eletricidade','Gelo','Ácido','Trevas','Luz'],
+  fatorResistencia: { Fraco: 1.6, 'Básico': 1, Resistente: 0.6, Imune: 0 },
+  animais: {
+    boi:   { nome: 'Gado das Terras Altas', peso: 550, vida: 220, andar: 0.8, correr: 4.6, xp: 25, carne: 3, raio: 0.9, altura: 1.5, resist: {} },
+    cervo: { nome: 'Cervo', peso: 160, vida: 100, andar: 1.1, correr: 7.4, xp: 20, carne: 2, raio: 0.6, altura: 1.35, resist: {}, medo: 11 },
+    lobo:  { nome: 'Lobo', peso: 45, vida: 120, andar: 1.4, correr: 6.6, xp: 45, carne: 1, raio: 0.55, altura: 0.85, resist: {},
+             dano: 16, visao: 24, territorio: 55, recarga: 2.6 },
+    corvo: { nome: 'Corvo', peso: 1.2, vida: 18, andar: .55, correr: 1.6, xp: 8, carne: 1, raio: .27, altura: .30, resist: {}, ave: true },
+    ganso: { nome: 'Ganso', peso: 5, vida: 45, andar: .42, correr: 1.9, xp: 12, carne: 1, raio: .40, altura: .58, resist: {}, ave: true },
+    // Alce: calmo de longe. aviso: metros em que ele avisa e, se o jogador insistir, investe. dano: galhada do macho; coice: mãos da fêmea e do macho novo.
+    // vau: água (m) em que ainda entra; vira: rapidez para virar. sexos: o que muda na fêmea, no macho novo e no filhote (o filhote só foge)
+    alce:  { nome: 'Alce', peso: 520, vida: 320, andar: 1.25, correr: 7.5, xp: 80, carne: 5, raio: 1.0, altura: 1.75, longo: .92, grosso: .34, resist: {}, bravo: true,
+             dano: 28, coice: 22, aviso: 9.5, calma: 15, territorio: 48, vau: .95, vira: 3.4,
+             sexos: { femea: { nome: 'Alce fêmea', peso: 380, vida: 270, xp: 70, carne: 4 }, novo: { nome: 'Alce macho novo', peso: 400, vida: 270, xp: 70, carne: 4, dano: 22 }, filhote: { nome: 'Filhote de alce', peso: 90, vida: 90, xp: 15, carne: 1, raio: .55, altura: 1.0, longo: .5, grosso: .2, correr: 7.2, manso: true } } },
+    peru:  { nome: 'Peru-selvagem', peso: 7, vida: 55, andar: .55, correr: 5.6, xp: 14, carne: 1, raio: .42, altura: .66, resist: {}, ave: true },
+    // Raposa e cavalo: o comportamento está em fauna.js e cavalo.js (por isso bravo: true). medo: metros em que a raposa foge do jogador; caca: o que ela come
+    raposa: { nome: 'Raposa-vermelha', peso: 7, vida: 60, andar: 1.0, correr: 7.8, xp: 22, carne: 1, raio: .32, altura: .40, resist: {}, bravo: true, medo: 21, vira: 9, vau: .22, larg: .14,
+             caca: { ganso: .50, peru: .45, corvo: .28 }, descanso: [150, 280] }, // caca: chance de o bote dar certo; descanso: segundos entre uma caçada e outra (vale para todas)
+    // coice: dano de um cavalo que revida; vau: água (m) em que o cavalo solto ainda entra
+    cavalo: { nome: 'Cavalo', peso: 480, vida: 600, andar: 1.35, correr: 9.5, xp: 60, carne: 5, raio: .95, altura: 1.55, longo: .92, grosso: .33, resist: {}, bravo: true, coice: 34, vau: .8, vira: 3.6 },
+    // longo e grosso: metade do comprimento e da largura do corpo, para o jogador não entrar nele
+    urso:  { nome: 'Urso-Pardo', peso: 430, vida: 420, andar: 1.3, correr: 7, xp: 120, carne: 6, raio: 1.0, altura: 1.35, longo: 1.04, grosso: .42, resist: {} }
+  },
+  // Cavalo domado. frutas: quantas ele pede; max: cavalos por jogador; velocidades em m/s (o jogador corre a 7); pulo: impulso; divide: chance de o golpe pegar no cavalo, e não em quem monta
+  cavalo: { frutas: 3, max: 3, passo: 1.9, trote: 4.9, galope: 13, nado: 2.8, pulo: 6.3, divide: .5, cura: 2, xp: 80 },
+  // Norte é z negativo; oeste é x negativo. A região central vai até 165 m do meio; as outras ficam em js/regioes/.
+  // Agachar: velocidade e quanto os bichos percebem você (fração da distância normal)
+  agachar: { velocidade: 2.1, percebe: .5 },
+  // Personagens. giro: para onde olha (radianos); assento: altura do banco. [entre colchetes] é narração, não fala
+  npcs: [
+    { id: 'renon', nome: 'Renon', x: -110.22, z: -79.35, giro: -1.62, assento: .47, corpo: { especie: 'bulldon', sexo: 'm', cor: '#33353a' }, roupa: '#5f5041',
+      abertura: ['Faz um bom tempo que não vejo outra pessoa nessas terras.', 'O que traz você a essa região, jovem aventureiro?'],
+      respostas: [
+        { texto: 'A sede por novas jornadas.', fala: ['É realmente uma sede insaciável, e a cada vez que encontra uma nova aventura, essa sede apenas aumenta ainda mais.'] },
+        { texto: 'Desenterrar segredos de um passado remoto.', fala: ['Ah, sim.', 'Sabe, existem bastantes segredos enterrados por aí, e alguns estão muito bem enterrados.', 'Mas desejo uma boa caça para você, e tenho certeza de que vai encontrar muitas coisas nesse mundo louco.'] },
+        { texto: 'Apenas andando, vendo as paisagens e matando uns monstros pelo caminho.', fala: ['Realmente não há coisa melhor do que a combinação de contemplar paisagens belas e, em seguida, ter uma explosão de adrenalina para derrotar um Troll-Grutal.', 'Mas por aqui não tem muito mais do que alguns bandos de lobos-cinzentos.'] }],
+      espera: 'Renon aguarda a sua pergunta.',
+      perguntas: [
+        { texto: 'E o que você faz aqui, tão isolado de tudo?', fala: ['Nada tão grandioso, apenas desfruto da tranquilidade de viver em meio à natureza.', 'Apesar de esses lobos serem uns pés no saco às vezes.', 'Mas esses Gados das Terras Altas são bem dóceis, e acabo fazendo amizade com eles.'] },
+        { texto: 'O que aconteceu com esse lugar?', fala: ['Após a Era das Ruínas, essa foi só uma de muitas vilas que desabaram.', 'Aqui, no caso, era uma pequena área de habitação que vivia do comércio com viajantes e da criação de animais.', 'Era uma rota bastante movimentada, por isso a alta torre ao nordeste. Ela servia para observar se tinha algo de errado.', 'Resumindo:', 'A Era das Ruínas ascendeu, o fluxo aqui acabou, e os moradores ou foram embora, ou morreram para os lobos.'] },
+        { texto: 'Há algum perigo nessas terras no qual eu possa testar minhas habilidades?', fala: ['Sim.', 'No nordeste da região há um lobo bem territorial e agressivo: é o Lobo Alfa desse território.', 'Além de bravo, ele é forte e bem esperto.', 'Sem dúvidas, um bom desafio para você.'] }],
+      // despedida: ao tocar em Até mais pela primeira vez; reencontro: ao falar com ele nas outras vezes
+      despedida: ['Foi bom conversar com alguém depois de tanto tempo. Acho que faz uma década que não boto o papo em dia.', 'Desejo uma grande e gloriosa jornada a você, aventureiro.'],
+      reencontro: ['Olá de novo! Espero que você ainda tenha muito chão para caminhar e muitos monstros para derrotar.'] }
+  ],
+  locais: [
+    { id: 'passo',  nome: 'Passo dos Pinheiros', x: 0,    z: 0,   r: 12, bau: [2.1, -3.2], nomeBau: 'baú antigo', saque: { arco: 1, machado: 1, tocha: 1, ouro: 6 } },
+    { id: 'vila',   nome: 'Vila de Pedra',       x: 1,    z: -33, r: 24, bau: [13, -35.6], nomeBau: 'baú da oficina', saque: { fruta: 3, ouro: 8 } },
+    { id: 'vigia',  nome: 'Vigia do Norte',      x: 98,   z: -112, r: 17, bau: [101, -107], nomeBau: 'baú da vigia', saque: { fruta: 2, carne: 2, ouro: 18 } },
+    { id: 'forte',  nome: 'Forte do Poente',     x: -108, z: -81, r: 19, bau: [-108, -86], nomeBau: 'baú do forte', saque: { carne: 3, ouro: 25 } },
+    { id: 'refugio',nome: 'Refúgio do Sul',      x: -94,  z: 107, r: 16, bau: [-91, 104], nomeBau: 'baú do refúgio', saque: { fruta: 5, ouro: 14 } },
+    { id: 'patio',  nome: 'Pátio do Carvalho',   x: 106,  z: 72,  r: 17, bau: [106, 66], nomeBau: 'baú do carvalho', saque: { fruta: 4, ouro: 20 } }
+  ],
+  // Chefões. Cada um vive em sua área e só luta dentro dela. Para criar outro, copie este item e veja o alto de chefoes.js.
+  //   base: animal de animais{} que empresta o modelo; escala e pele vão para criaAnimal; vida e dano são os do chefe
+  //   area: centro, raio da luta e entrada (ângulo, em radianos, de x para z). A mata some nesse círculo
+  //   golpes: nome do roteiro em GOLPES_CHEFE (chefoes.js); especial: números do golpe especial
+  //   xp: primeira vitória; xpRepetido: fração nas seguintes; recompensas: um troféu só é dado na primeira; uma arma, só a quem não a tem
+  chefoes: [
+    { id: 'alfa', nome: 'Lobo Alfa', titulo: 'Senhor do Covil', base: 'lobo', escala: 1.2, pele: 'alfa', vida: 420, dano: 22,
+      area: { nome: 'Covil do Alfa', x: 144, z: -135, raio: 18, entrada: 2.68, pedras: 15 }, golpes: 'lobo',
+      especial: { nome: 'Bote na garganta', aviso: .8, primeiro: 8, intervalo: 12, tempo: 2.8, apertos: 3, dano: 100, tonto: 1.5, sobre: -.20 },
+      xp: 350, xpRepetido: .4, recompensas: { ouro: 60, carne: 4, presa: 1 } },
+    { id: 'urso', nome: 'Urso-Cinzento Dominante', titulo: 'Dono do Barranco', base: 'urso', escala: 1, pele: 'cinzento', vida: 1200, dano: 30, atordoa: 1.3, // atordoa: segundos tonto depois de uma defesa perfeita
+      area: { nome: 'Barranco do Urso', x: -86, z: 197, raio: 21, entrada: 2.58, estilo: 'urso' }, golpes: 'urso',
+      // dur: segundos do golpe inteiro (o aviso é a primeira metade); empurra: metros. avanca: passo dado na hora de bater
+      patada: { dano: 30, dur: 1.0, empurra: 1.3, alcance: 1.05, avanca: .9 },
+      mordida: { dano: 48, dur: 1.45, empurra: .6, alcance: .95, avanca: 1.7 },
+      // aviso: segundos até as patas baterem no chão; danoBorda: o que ainda dói na beira do raio; queda: segundos no chão; folga: segundos sem levar
+      // golpe depois de levantar; pulo: altura (m) que o pulo precisa ter na hora do impacto; guarda: fração do dano que a guarda segura
+      especial: { nome: 'Esmagamento', aviso: 1.75, primeiro: 6, intervalo: 10, dano: 64, danoBorda: 20, raio: 5.4, queda: 2.2, folga: .9, pulo: .82, guarda: .4, aberto: 1.8 },
+      furia: { vida: .4, ritmo: 1.18, intervalo: 7.5 }, // com menos desta fração da vida ele apressa os mesmos golpes
+      xp: 800, xpRepetido: .4, recompensas: { ouro: 140, carne: 6, garra: 1, maca: 1 } }
+  ],
+  rebanhos: [
+    ['boi', -9, -13, 5], ['cervo', 25, -20, 5], ['cervo', 60, 20, 4], ['cervo', -80, 30, 4], ['cervo', 50, -140, 4],
+    ['boi', -75, 118, 3], ['boi', 95, 95, 3], ['cervo', -130, -140, 4],
+    ['lobo', 62, -78, 3], ['lobo', -82, -40, 3], ['lobo', 70, 125, 3], ['lobo', -140, 70, 4], ['lobo', 140, -30, 4], ['lobo', -100, -135, 3]
+  ],
+  // Bandos de aves: [tipo, x, z, quantidade]. Corvo: 2 a 8, perto de ruínas, frutas e campos. Ganso: 2 a 12, a até uns 40 m da água.
+  // As regiões declaram os seus no próprio arquivo: bandos: [['ganso', x, z, n], ...]
+  bandos: [
+    ['corvo', 9, -38, 5], ['corvo', -106, -76, 7], ['corvo', 97, -108, 6], ['corvo', -92, 104, 4], ['corvo', 104, 74, 2], ['corvo', 45, 10, 3],
+    ['ganso', -40, 14, 4], ['ganso', -30, -112, 6], ['ganso', -34, 104, 11], ['ganso', -42, 148, 2]
+  ],
+  ajuda: [
+    ['Exploração','WASD para andar, Shift para correr e Espaço para pular. Mexa o mouse para olhar; Esc solta o cursor. No celular, arraste a cena para olhar, use o manche e toque em correr para alternar.'],
+    ['Tela no celular','Para jogar na horizontal com a tela maior, trave a rotação do celular em pé e escolha Jogar na horizontal no início, ou Tela na pausa. O jogo vira de lado e ocupa a tela toda.'],
+    ['Câmera e som','Use V ou o botão de olho para alternar entre primeira e terceira pessoa. Para ajustar o volume, abra a pausa. A tecla N liga e desliga o som.'],
+    ['Combate','Clique ou pressione F para golpear ou disparar. No celular, use o botão de ataque. Mire a cabeça para causar 60% a mais de dano. O arco tem flechas ilimitadas.'],
+    ['Bloqueio','Segure o botão direito do mouse, ou R, para manter a guarda. No celular, segure o escudo; arrastando o dedo você também olha em volta. A guarda cobre só a frente: vire a mira para o inimigo. Cada golpe aparado gasta estamina e, sem ela, a guarda quebra. Espada, maça e machado seguram mais; tocha, menos; arco e mãos, bem pouco.'],
+    ['Defesa perfeita','Erga a guarda no instante do golpe. Você não perde vida e o inimigo fica atordoado, aberto para o contra-ataque.'],
+    ['Agachar','Pressione C, ou toque no botão de agachar, para andar abaixado; repita para levantar. Você fica mais lento e silencioso: cervos e lobos só o percebem na metade da distância. Correr, pular ou esquivar faz você se levantar.'],
+    ['Conversas','Chegue perto de alguém e use E, ou toque no aviso. Toque em Continuar para avançar a fala, escolha uma resposta e, depois, pergunte o que quiser. Até mais encerra a conversa. No teclado: E avança, 1 a 3 escolhem e Esc encerra.'],
+    ['Esquiva','Pressione Q, ou toque no botão de esquiva, para rolar na direção em que anda. Parado, você dá um passo para trás. Por um instante nada o atinge. Custa estamina.'],
+    ['Lobos','Escute os rosnados e vigie os flancos. Se um lobo se afastar depois da mordida, procure os outros antes de persegui-lo.'],
+    ['Alces','De longe, o alce não liga para você. Se chegar perto demais, ele abaixa a cabeça, põe as orelhas para trás e raspa o chão: recue. Se insistir, ele investe. Saia de lado na última hora, ou bloqueie. A fêmea com filhote perde a paciência mais cedo.'],
+    ['Cavalos','Eles vivem em campos abertos e deixam você chegar perto. Ofereça três frutas, uma de cada vez, e monte. Depois de alguns passos ele é seu. Você pode ter até três. Correr faz galopar; pular salta. Se ferir um cavalo solto, ele foge ou revida com um coice, conforme o gênio dele.'],
+    ['Seu cavalo','O botão da ferradura (ou H, para assobiar) chama o cavalo e dá as ordens: Seguir, Ficar e Mandar embora (G alterna Seguir e Ficar; J manda embora). Montado, dá para atacar, mas não para bloquear nem esquivar. Ele não entra em cavernas, casas nem nas arenas dos chefões. M mostra no mapa onde cada um está.'],
+    ['Raposas','A raposa-vermelha é arisca e foge de longe. Agachado você chega mais perto. Ela espreita gansos, perus e corvos, e os lobos correm atrás dela.'],
+    ['Chefões','Cada chefão vive numa área própria, marcada no mapa, e não sai dela. A luta começa quando você entra; se fugir, ele recupera a vida. Depois de vencê-lo, entre na arena e toque em Lutar Novamente (ou E) para enfrentá-lo outra vez. Ataque quando ele terminar o golpe e ficar ofegante.'],
+    ['Lobo Alfa','As mordidas podem ser bloqueadas; o Bote na garganta, dos olhos acesos, só pode ser evitado saindo da frente ou esquivando na hora do salto. Se ele o derrubar, aperte Sair (ou E, ou o clique) três vezes antes que o tempo acabe.'],
+    ['Urso-Cinzento','A Patada é rápida e empurra; a Mordida demora mais e dói mais. As duas podem ser bloqueadas, mas gastam muita estamina. Quando ele ficar em pé, saia do círculo no chão: o Esmagamento derruba por 2,2 segundos e nenhuma guarda segura. Também vale esquivar, ou pular, bem na hora em que as patas batem.'],
+    ['Itens','Use E ou toque no aviso perto de baús e objetos. Abra o inventário com I, escolha um item e selecione um dos quatro espaços. Use 1 a 4 ou a roda do mouse para trocar de item.'],
+    ['Sobrevivência','Coma frutas e carne. Beba no rio a oeste. Segure C ou o botão de mergulho em água funda e solte para subir. Sem comida, água ou ar, você perde vida.'],
+    ['Jornada','M abre o mapa. Explore, colete e cace para obter XP. Use P para melhorar atributos. Esc pausa a partida. O progresso fica neste navegador.']
+  ]
+};

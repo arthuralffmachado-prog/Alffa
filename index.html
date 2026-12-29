@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Alffa</title>
+<meta name="claude:search" content="Alffa é um RPG de sobrevivência em 3D no navegador, em português. O jogador escolhe Humano, Iguanilo ou Bulldon e explora a floresta de Woorduan: abre baús, caça, enfrenta lobos, nada no rio e sobe de nível. Visual realista, com pinheiros, rio, torre de pedra e interface em verde-escuro e dourado. Funciona no computador e no celular.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600;700&family=Cinzel:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/alffa.css">
+</head>
+<body class="inicio">
+<div id="palco">
+<canvas id="tela" aria-label="Cena do jogo"></canvas>
+
+<section id="inicio">
+  <div id="arte"></div><div id="fagulhas"></div>
+  <header><div class="marca"><svg viewBox="0 0 44 48"><path d="M22 2l20 22-20 22L2 24zM22 7l15 17-15 17L7 24zM22 10v31M22 14l-6 8h12zM22 20l-9 10h18zM22 28l-6 6M22 28l6 6"/></svg>Alffa</div>
+    <claude-share id="compartilha"></claude-share><button class="red" id="sTopo" data-a="mudo" aria-label="Silenciar"></button><button class="red" data-a="ajuda" aria-label="Como jogar"><b>?</b></button><button class="red" data-a="cheia" data-i="tela" aria-label="Tela cheia"></button></header>
+  <div id="ident"><div id="nomeEsp"></div><p><span><span data-i="vida"></span> <span id="sVida"></span></span><span><span data-i="raio"></span> <span id="sEst"></span></span></p></div>
+  <main id="criar">
+    <h1>Crie seu personagem</h1>
+    <fieldset><legend>Espécie</legend><div id="especies"></div></fieldset>
+    <fieldset><legend>Sexo</legend><div id="sexos"></div></fieldset>
+    <fieldset><legend id="rotCor"></legend><div id="tons"></div></fieldset>
+    <div id="acao"><button class="ouro" data-a="iniciar" data-i="cruz" disabled> Carregando…</button><button id="continuar" data-a="continuar" hidden></button><button id="bOnline" data-a="online">Jogar online</button><button id="bGirar" data-a="girar" data-i="girar"><span>Jogar na horizontal</span></button><p id="inicioAviso" hidden></p></div>
+  </main>
+</section>
+
+<section id="hud">
+  <div id="dor"></div><div id="mira"></div><div id="defesa" role="status"></div><div id="clique" hidden>Clique na tela para prender o mouse</div>
+  <div id="status">
+    <div id="h-vida" title="Vida" data-i="vida"><span class="bar"><u></u></span><b></b></div>
+    <div id="h-est" title="Estamina" data-i="raio"><span class="bar"><u></u></span><b></b></div>
+    <div class="par"><span id="h-fome" title="Fome" data-i="coxa"><span class="bar"><u></u></span><b></b></span><span id="h-sede" title="Sede" data-i="gota"><span class="bar"><u></u></span><b></b></span></div>
+    <div id="xp"></div>
+  </div>
+  <div id="rosa"><div id="lugar">Woorduan</div><div id="rumo">N</div></div>
+  <nav id="atalhos"><button class="red" data-a="camera" data-i="olho" aria-label="Alternar câmera (V)"></button><button class="red" data-a="mapa" data-i="mapa" aria-label="Mapa"></button><button class="red" data-a="atr" data-i="atr" aria-label="Atributos"></button><button class="red" data-a="inv" data-i="bolsa" aria-label="Inventário"></button><button class="red" data-a="pausa" data-i="pausa" aria-label="Pausa"></button></nav>
+  <div id="avisos" role="status"></div>
+  <div id="alvo" hidden><span></span><div class="bar"><u></u></div></div>
+  <div id="chefe" hidden><div><strong></strong><span></span><em></em></div><div class="bar"><s></s><u></u><i></i></div><small></small></div>
+  <div id="faixa" hidden><strong></strong><span></span></div>
+  <div id="ar" hidden>Fôlego<div class="bar"><u></u></div></div>
+  <div id="toque"><div id="manche"><i></i></div><button id="bCorre" data-i="corre" aria-label="Correr"></button><button id="bPulo" data-i="pulo" aria-label="Pular"></button><button id="bAtaque" data-i="espada" aria-label="Atacar"></button><button id="bBloq" data-i="escudo" aria-label="Bloquear (segurar)"></button><button id="bEsq" data-i="esquiva" aria-label="Esquivar"></button><button id="bAgacha" data-i="agacha" aria-label="Agachar"></button><button id="mergulhar" data-i="mergulho" aria-label="Mergulhar" hidden></button></div>
+  <button id="sair" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915"/><circle cx="18" cy="18" r="15.915" pathLength="100"/></svg><strong>Sair</strong><b>0/3</b><i>E</i></button>
+  <div id="fala" hidden role="dialog" aria-label="Conversa"><h2></h2><p aria-live="polite"></p><div class="ops"></div></div>
+  <div id="pe"><button id="interagir" hidden><i>E</i><span></span></button><div id="barra"></div><div id="dica">WASD Mover · Mouse olha · Clique ataca · Botão direito bloqueia · Q Esquiva · C Agacha · E Interagir · V Câmera · I Inventário · Esc Pausa</div></div>
+</section>
+<div id="painel" hidden></div>
+<div id="carrega" hidden><strong>Alffa</strong><span id="progresso">Atravessando a floresta…</span><div id="carga" class="bar"><u></u></div><div id="falha" hidden><span></span><button class="ouro" data-a="denovo">Tentar de novo</button><button data-a="voltar">Voltar ao início</button></div></div>
+
+</div>
+
+<script>
+// se o código do jogo não chegar ou der erro, a tela inicial diz o que houve
+window.avisoInicio = t => { if (window.jogoPronto) return; const a = document.getElementById('inicioAviso'); a.hidden = false; a.textContent = t; };
+addEventListener('error', e => { if (e.message) avisoInicio('Erro ao abrir: ' + e.message); });
+setTimeout(() => avisoInicio('A conexão está lenta. O jogo ainda está chegando…'), 12000);
+</script>
+<script type="module" src="js/motor.js" onerror="avisoInicio('O código do jogo não chegou. Recarregue a página.')"></script>
+</body>
+</html>
