@@ -129,3 +129,9 @@ h1{display:none}#criar{margin:0 calc(16px + var(--sr)) 0 auto;width:40cqw;justif
 @container palco (max-height:480px) and (orientation:landscape){#onPlaca{top:48px;min-height:24px;font-size:13px;padding:0 10px}}
 .corpo textarea{width:100%;font:14px monospace;color:var(--claro);background:#081417;border:1px solid var(--linha);padding:8px;resize:vertical}#onAviso:empty{display:none}
 .p-online .op em{flex:none;padding-left:8px}.p-online .op{height:auto}
+
+.quali{display:grid;gap:10px}.quali button{display:grid;gap:2px;justify-items:start;text-align:left;padding:10px 16px!important;min-height:58px;height:auto}.quali strong{color:var(--ouro);font-size:19px}.quali span{color:#cfd9d2;font-size:16px;line-height:1.25}.quali [aria-pressed=true]{border-color:var(--ouro);background:#1c2f2c}.corpo .alerta{border:1px solid #d9804f;padding:10px 14px}
+#bGraf b{color:var(--ouro);font-weight:500}
+@container palco (max-height:480px) and (orientation:landscape){.quali{grid-template-columns:repeat(3,1fr)}.quali button{align-content:start}.corpo .alerta{font-size:14px;line-height:1.25;padding:6px 12px}}
+@container palco (min-width:701px) and (min-height:481px){#acao{grid-template-columns:1fr 1fr}#acao .ouro,#acao #continuar,#acao #bGirar,#inicioAviso{grid-column:1/-1}}
+@container palco (max-width:700px) and (orientation:portrait){#acao #bGirar{grid-column:1/-1}}

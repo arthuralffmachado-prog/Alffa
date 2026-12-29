@@ -70,7 +70,7 @@ CICLO.pinta = function (h) { let i = 1; while (FASES[i].h < h) i++; const a = FA
 CICLO.quadro = function () { const s = J.s, D = DADOS.ciclo, dt = lim(J.t - this.t, 0, .1); this.t = J.t; // J.t só anda com o jogo correndo: na pausa o relógio para
   const deDia = s.hora >= D.amanhece && s.hora < D.anoitece, horas = D.anoitece - D.amanhece; s.hora = (s.hora + dt * this.veloz * (deDia ? horas / D.dia : (24 - horas) / D.noite) / 60) % 24;
   const h = s.hora, pulo = this.forca || Math.abs(h - this.h) > .15; this.h = h; this.pinta(h); const V = CICLO_V, S = J.camSub;
-  sol.color.setRGB(...V.luz.map(v => v / (this.luzQ || 1))); sol.intensity = this.luzQ; LUZ.hemi.color.setRGB(...V.ceu); LUZ.hemi.groundColor.setRGB(...V.chao); LUZ.hemi.intensity = V.hemi[0]; rend.toneMappingExposure = 1 + .5 * this.noite; // de noite a vista se acostuma
+  sol.color.setRGB(...V.luz.map(v => v / (this.luzQ || 1))); sol.intensity = this.luzQ; LUZ.hemi.color.setRGB(...V.ceu); LUZ.hemi.groundColor.setRGB(...V.chao); LUZ.hemi.intensity = V.hemi[0]; rend.toneMappingExposure = (1 + .5 * this.noite) * J.brilho; // de noite a vista se acostuma
   if (S) { const k = lerp(.13, 1, Math.min(1, this.claro)); cena.fog.color.set('#1c4f5a').multiplyScalar(k); cena.background?.copy(cena.fog.color); this.u.set(cena.fog.color.toArray(), 48); } else { cena.fog.color.setRGB(...V.ar); cena.fog.near = V.perto[0]; }
   // a luz muda de direção em passinhos, e só junto com um mapa de sombra novo
   if (pulo || DIR_SOL.angleTo(this.alvo) > .0011) { if (pulo || !this.arv || DIR_SOL.angleTo(this.arv) > .03) { (this.arv ||= new THREE.Vector3()).copy(this.alvo); NAT.ref.a = 9; } /* refaz a lista de árvores que lançam sombra na tela */ DIR_SOL.copy(this.alvo); LUZ.gira(); LEVEZA.par = 0; }

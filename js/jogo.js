@@ -1,6 +1,6 @@
 // ALFFA · laço principal: jogador, câmera, animais, combate e salvamento.
 const CHAVE = 'alffa-save-v1', AJUSTES = 'alffa-ajustes-v1', V3 = T.Vector3;
-const J = { ativo: false, pausado: false, s: null, animais: [], flechas: [], tecla: {}, manche: { x: 0, y: 0 }, corre: false, mergulha: false, prim: false, grafico: 'Normal' };
+const J = { ativo: false, pausado: false, s: null, animais: [], flechas: [], tecla: {}, manche: { x: 0, y: 0 }, corre: false, mergulha: false, prim: false, grafico: 'Normal', brilho: 1 };
 const le = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 let cena, cam, rend, sol, mira = new V3();
 J.calmo = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; // sem balanço, tremor nem abertura de campo
