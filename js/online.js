@@ -222,7 +222,7 @@ ONLINE.RECADO.bando = function (g, i, ep) { const b = AVES.bandos.find(b => b.i 
 // convite por link: abre o painel com o código já preenchido
 { const m = /^#mundo=([A-Za-z2-9]{5})$/.exec(location.hash); if (m) { ONLINE.convite = m[1].toUpperCase(); history.replaceState?.(null, '', location.href.split('#')[0]); setTimeout(() => { if (!J.ativo) abre('online'); }, 60); } }
 // fora do Claude, o aviso de tela cheia que ensina a sair do aplicativo não faz sentido
-if (!window.claude?.use) { CHEIA.visto = true; CHEIA.link = location.href.split('#')[0]; }
+if (!window.claude?.use) { CHEIA.visto = true; CHEIA.link = location.href.split(/[?#]/)[0]; }
 
 /* ---------- cavalos e raposas no online ---------- */
 // Os cavalos domados não são bichos do mundo: cada jogador leva os seus e manda a pose deles junto com a própria. Ninguém fere o cavalo dos outros
