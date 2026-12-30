@@ -144,7 +144,7 @@ const DADOS = {
       arranhao: { dano: 25, dur: .82, empurra: 1.1, alcance: 1.02, avanca: 1.5, derruba: .25 },
       bicada: { dano: 42, dur: 1.18, empurra: .7, alcance: .92, avanca: 2.0 },
       impacto: { dano: 40, danoBorda: 14, dur: 2.5, avanca: 2.9, raio: 4.4, raios: [3.6, 3.6, 4.9], queda: 2, folga: .9, pulo: .7, guarda: .4, intervalo: 11, aberto: 1.6 },
-      investida: { dano: 32, aviso: .62, veloz: 15, alcance: 9.5, empurra: 2.4, tonto: 2.4, intervalo: 9 },
+      investida: { dano: 32, aviso: .62, veloz: 15, corrida: 9.5, alcance: .72, /* corrida: metros que ele avança; alcance: tamanho da cabeçada, só acerta encostando */ empurra: 2.4, tonto: 2.4, intervalo: 9 },
       escalada: { veloz: 7.5, espia: .55, intervalo: 13 }, // veloz: m/s subindo; espia: segundos parado no alto
       // dano: cada um dos dois arranhões com o jogador no chão; risca e fim: segundos de cada gesto; a bicada do fim mata. tempo: só o anel do botão
       especial: { nome: 'Estraçalhamento', aviso: 1.35, primeiro: 8, intervalo: 13, alcance: 13, veloz: 19, pega: 1.75, sobre: .55, dano: 20, risca: .72, fim: .95, tempo: 2, apertos: 4, longe: 1.35, aberto: 1.7, solto: 1.1 },
