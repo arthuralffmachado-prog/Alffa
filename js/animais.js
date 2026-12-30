@@ -17,7 +17,7 @@ const BICHO = { mod: {}, tex: {}, esp: {}, QUADROS: 32, tempo: { value: 0 },
     // lince: esculpido um pouco maior que o de verdade; coelho: só anda aos saltos, com os dois pés de trás juntos; corujurso: chefe, corpo de urso com cabeça e penas de coruja
     lince: { passo: [1.02, 1.62, 3.00], troca: [2.0, 5.4], alto: [.07, .11, .21], perto: 15, meio: 36, meia: .105, raio: 1.3, meioCorpo: .36, casco: .05 },
     coelho: { passo: [.62, 1.15, 2.30], troca: [1.6, 4.2], alto: [.07, .13, .24], perto: 9, meio: 20, meia: .15, raio: 1.0, meioCorpo: .26, casco: .03 },
-    corujurso: { passo: [1.44, 2.00, 3.10], troca: [2.2, 4.2], alto: [.12, .17, .28], perto: 30, meio: 70, meia: .34, raio: 3.0, meioCorpo: .62, casco: .06 } }, // pasto: altura (m) em que ele come; de pernas tão compridas, prefere folha de arbusto a capim rente
+    corujurso: { passo: [1.50, 2.05, 3.10], troca: [2.2, 4.2], alto: [.12, .17, .28], perto: 30, meio: 70, meia: .44, raio: 3.4, meioCorpo: .62, casco: .06 } }, // pasto: altura (m) em que ele come; de pernas tão compridas, prefere folha de arbusto a capim rente
   // variações de pelagem: tom [r, g, b, força] recolore pela luminância; afina: pescoço e peito de fêmea; marca: cicatriz (a, b, largura) no corpo parado
   PELO: {
     boi:   [{ tom: [1, 1, 1, 0] }, { tom: [2.15, 1.60, .98, .9] }, { tom: [.30, .25, .23, .92] }, { tom: [1.30, .92, .62, .55] }, { tom: [1, 1, 1, 0], brilho: .74 }, { tom: [2.1, 1.92, 1.62, .94], brilho: 1.04 }, { tom: [1.62, 1.02, .55, .8], brilho: .96 }],

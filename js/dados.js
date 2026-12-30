@@ -84,7 +84,7 @@ const DADOS = {
     urso:  { nome: 'Urso-cinzento', peso: 430, vida: 750, andar: 1.3, correr: 7.4, xp: 180, carne: 6, raio: 1.0, altura: 1.35, longo: 1.04, grosso: .42, resist: {}, bravo: true, vau: 1.0, vira: 3.4, larg: .5,
              aviso: 11, calma: 16, territorio: 62, dano: 30, caca: { cervo: 1, boi: .7, raposa: .6 }, descanso: [110, 230],
              patada: { dano: 30, dur: 1.0, empurra: 1.2, alcance: 1.05, avanca: .9, frente: 1.5 }, mordida: { dano: 44, dur: 1.4, empurra: .6, alcance: .95, avanca: 1.7, frente: 1.65 } },
-    corujurso: { nome: 'Corujurso-Boreal', peso: 620, vida: 3400, andar: 2, correr: 9, xp: 400, carne: 7, raio: 1.02, altura: 1.5, longo: 1.08, grosso: .44, resist: {} }, // só o chefão usa; roteiro em corujurso.js
+    corujurso: { nome: 'Corujurso-Boreal', peso: 620, vida: 3400, andar: 2, correr: 9, xp: 400, carne: 7, raio: 1.10, altura: 1.6, longo: 1.10, grosso: .54, resist: {} }, // só o chefão usa; roteiro em corujurso.js
     // só o chefão usa: em pé, alto e largo (bipede). O corpo e os golpes estão em troll.js
     troll: { nome: 'Troll-Grutal', peso: 1400, vida: 4000, andar: 1.6, correr: 3, xp: 400, carne: 8, raio: .95, altura: 3.2, bipede: true, resist: {} }
   },
