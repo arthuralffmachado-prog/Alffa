@@ -517,5 +517,5 @@ function construcoes(cena) {
 
   /* ---------- baús, que abrem a tampa ---------- */
   const B = new Obra(4), esc = [1.3, 1.42, 1.5]; B.modelo('base', mz(0, 0, 0, 0, 0, 0, esc), '#fff', 'bau'); const gB = B.monta().children[0].geometry; B.modelo('tampa', mz(0, 0, 0, 0, 0, 0, esc), '#fff', 'bau'); const gT = B.monta().children[0].geometry;
-  for (const l of DADOS.locais) { const [x, z] = l.bau, y = altura(x, z), g = new T.Group(), t = new T.Group(); g.position.set(x, y - .01, z); for (const [q, p] of [[gB, g], [gT, t]]) { const m = new T.Mesh(q, CM.bau); m.castShadow = m.receiveShadow = true; p.add(m); } t.position.set(0, .421 * esc[1], -.257 * esc[2]); g.add(t); cena.add(g); caixaCol(x, y + .45, z, 1.25, .9, .8); MUNDO.baus.push({ id: l.id, l, x, z, tampa: t, g, aberto: false }); }
+  for (const l of DADOS.locais) { const [x, z] = l.bau, y = altura(x, z) + (l.bauAlto || 0) /* em cima de uma torre */, g = new T.Group(), t = new T.Group(); g.position.set(x, y - .01, z); for (const [q, p] of [[gB, g], [gT, t]]) { const m = new T.Mesh(q, CM.bau); m.castShadow = m.receiveShadow = true; p.add(m); } t.position.set(0, .421 * esc[1], -.257 * esc[2]); g.add(t); cena.add(g); caixaCol(x, y + .45, z, 1.25, .9, .8); MUNDO.baus.push({ id: l.id, l, x, z, tampa: t, g, aberto: false }); }
 }

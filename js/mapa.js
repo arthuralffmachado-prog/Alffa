@@ -1,5 +1,5 @@
 // ALFFA · mapa de Woorduan (tecla M). O desenho de fundo é feito uma vez, a partir das grades do terreno; marcas e nomes são refeitos a cada abertura.
-const MAPA = { X: 36, Z: 62, MEIO: 556 }; // centro e metade do lado mostrado, em metros
+const MAPA = { X: -60, Z: 62, MEIO: 562 }; // centro e metade do lado mostrado, em metros
 
 // fundo: relevo com luz de noroeste, mata, campos, água e a serra em volta, que se perde no escuro
 function mapaFundo(W) { const n = Math.round(W / 2), c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = g.createImageData(n, n), d = im.data, M = MAPA.MEIO, X0 = MAPA.X - M, Z0 = MAPA.Z - M, p = 2 * M / n, campos = REGIOES.camposEm(X0, Z0, 2 * M);
@@ -7,8 +7,10 @@ function mapaFundo(W) { const n = Math.round(W / 2), c = document.createElement(
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + .5) * p + X0, z = (j + .5) * p + Z0, b = x < 8 - MEIO || x > LADO - MEIO - 8 || z < 8 - MEIOZ || z > LADO - MEIOZ - 8 ? distContorno(x, z) + (ruido(x / 24 + 5, z / 24 + 70) - .5) * 13 : borda(x, z), k = (j * n + i) * 4; let c;
     if (b < -30) { const t = suave(-30, -52, b + (ruido(x / 9, z / 9) - .5) * 16); d.set(FU, k); d[k + 3] = 255 * (1 - t); continue; }
     const h = altura(x, z), a = nivelAgua(x, z), dx = altura(x + 2.5, z) - altura(x - 2.5, z), dz = altura(x, z + 2.5) - altura(x, z - 2.5), luz = lim(1 + (dx * .9 + dz * .7) * .16, .55, 1.4);
-    if (h < a) { c = mist(AR, AF, suave(0, 2.6, a - h)); }
+    const ca = CANION.dentro(x, z); if (ca > 0) { c = mist([112, 96, 76], [58, 47, 40], suave(0, 13, ca)).map(v => v * (.86 + .28 * ruido(x / 5, z / 9))); if (Math.hypot(x - PONTE.x, (z - PONTE.z) * 3.4) < CANION.meia(z) + 1) c = [150, 138, 112]; }
+    if (ca > 0) c = mist(c, FU, suave(-6, -26, b)); else if (h < a) { c = mist(AR, AF, suave(0, 2.6, a - h)); }
     else { c = mist(T1, T2, ruido(x / 21, z / 21) * .7 + ruido(x / 6, z / 6) * .5 - .1); let m = 0, C = null; for (const q of campos) if (Math.hypot(x - q.x, z - q.z) < Math.max(q.rx, q.rz) * 1.4) { const v = REGIOES.noCampo(q, x, z); if (v > m) { m = v; C = q; } } c = mist(c, CP, m * .8); if (C?.fartura && hash(i, j) < C.denso * .5) c = mist(c, FLOR[FLORES[REGIOES.sorteia(C.flores, ruido(x / 7, z / 7))]], m * .32); if (ruido(x / 3.4, z / 3.4) < .33 && m < .4) c = mist(c, [24, 42, 34], .5); c = mist(c, RO, suave(1, -9, b)); c = mist(c, NE, suave(-8, -22, b) * .5); c = c.map(v => v * luz); c = mist(c, FU, suave(-14, -30, b)); }
+    if (x < CANION.eixo(z) && x < -430 && ca <= 0) c = mist(c, FU, .52); /* o outro lado do abismo: só de longe */
     d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; }
   g.putImageData(im, 0, 0);
   const f = document.createElement('canvas'); f.width = f.height = W; const q = f.getContext('2d'), k = W / (2 * M), X = x => (x - X0) * k, Z = z => (z - Z0) * k; q.fillStyle = '#0d1516'; q.fillRect(0, 0, W, W); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, W, W); q.lineJoin = q.lineCap = 'round';

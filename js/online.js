@@ -7,7 +7,7 @@
 //  · Personagem (nível, itens, atributos) é de cada um e volta com ele. Hora, baús e chefes vencidos são do mundo do dono.
 //  · Tudo o que chega dos outros é tratado como dado sem garantia: números conferidos, textos sempre escapados.
 const ONLINE = {
-  MAX: 10, VER: 2, VE: 130, PVP: .45, NOME: 'alffa-nome', MUNDO: 'alffa-mundo',
+  MAX: 10, VER: 3, VE: 130, PVP: .45, NOME: 'alffa-nome', MUNDO: 'alffa-mundo',
   on: false, dono: false, S: null, sala: null, cod: '', eu: '', gente: new Map(), casa: null, op: { dano: false, tele: false }, estado: '', erro: '', abertos: [], recados: [], seq: 0, recibos: {}, lista: [],
 
   /* ---------- ligação ---------- */

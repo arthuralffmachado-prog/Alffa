@@ -26,7 +26,28 @@ const CONTORNO = [[-150,-300],[-122,-346],[-66,-368],[-10,-346],[40,-364],[94,-3
 // O Nordeste abriu a serra em dois lugares: ao sul do desmoronamento do Posto da Serra e atrás da lagoa alta do Leste. Entre os dois sobrou uma ilha de serra, que
 // continua fechando o Covil do Alfa por trás. Fora desses trechos vale a curva de CONTORNO, ponto por ponto.
 const CONTORNO_NE = [[124,-300],[131,-286],[148,-287],[165,-302],[168,-332],[155,-362],[170,-396],[206,-418],[240,-446],[282,-452],[314,-432],[348,-444],[390,-451],[424,-427],[438,-388],[456,-348],[448,-304],[422,-275],[428,-238],[410,-204],[384,-178],[374,-142],[374,-110],[364,-84]], ILHA_NE = [[286,-156],[307,-170],[302,-195],[266,-210],[230,-223],[194,-224],[160,-238],[130,-245],[114,-232],[126,-214]];
-function aneisDoMundo() { const V = curvaPor(CONTORNO, 9, true), i = (x, z) => V.findIndex(p => p[0] === x && p[1] === z), A = i(124, -300), B = i(126, -214), C = i(286, -156), D = i(364, -84); return [[...V.slice(D), ...V.slice(0, A), ...curvaPor(CONTORNO_NE, 9).slice(0, -1)], [...V.slice(B, C), ...curvaPor(ILHA_NE, 9).slice(0, -1)]]; }
+// Os Campos do Abismo abriram a serra do oeste em três lugares: ao norte (atrás da lagoa alta), no meio (o campo do riacho) e ao sul (além do pouso). Entre eles sobraram
+// duas ilhas de serra, com a face de cá igual à de antes: a da cachoeira e a da Caverna dos Ecos.
+const CONTORNO_OE = [[-290,252],[-318,276],[-362,292],[-410,286],[-462,302],[-520,306],[-566,280],[-574,210],[-566,130],[-578,50],[-570,-30],[-576,-110],[-566,-190],[-576,-270],[-568,-340],[-560,-392],[-512,-424],[-450,-412],[-392,-428],[-330,-412],[-272,-420],[-226,-402],[-206,-364],[-222,-326],[-240,-276],[-236,-226],[-262,-178]];
+const ILHAS_OE = [[[-316,-176],[-336,-192],[-370,-184],[-394,-148],[-396,-104],[-376,-66],[-350,-50],[-330,-62]], [[-352,58],[-380,64],[-396,100],[-398,150],[-384,194],[-360,216],[-336,210]]];
+function aneisDoMundo() { const V = curvaPor(CONTORNO, 9, true), i = (x, z) => V.findIndex(p => p[0] === x && p[1] === z), A = i(124, -300), B = i(126, -214), C = i(286, -156), D = i(364, -84), E = i(-290, 252), F = i(-262, -178), ilha = (a, b, I) => [...V.slice(a, b), ...curvaPor(I, 9).slice(0, -1)];
+  return [[...V.slice(D, E), ...curvaPor(CONTORNO_OE, 9).slice(0, -1), ...V.slice(F), ...V.slice(0, A), ...curvaPor(CONTORNO_NE, 9).slice(0, -1)], ilha(B, C, ILHA_NE), ilha(i(-330, -62), i(-316, -176), ILHAS_OE[0]), ilha(i(-336, 210), i(-352, 58), ILHAS_OE[1])]; }
+/* ---------- o cânion ---------- */
+// Corre de norte a sul: para cada z há um eixo (x) e uma meia largura. As paredes descem em degraus de rocha até um leito de pedras. Quem cai morre (jogo.js); quem está do lado
+// de cá não passa para o de lá, nem pela ponte: um desabamento fecha a saída (regioes/poente.js). dentro(x, z): metros para dentro da beira, negativo fora
+const CANION = { P: [[-470,-540,24],[-486,-470,25],[-500,-400,27],[-484,-330,29],[-506,-255,27],[-522,-175,30],[-503,-95,27],[-508,-40,24],[-511,-10,23.5],[-514,22,24],[-522,85,28],[-502,155,31],[-512,225,27],[-498,295,27],[-508,360,25],[-500,640,25]], FUNDO: -41,
+  tab() { const t = this.T = { x: new Float32Array(1201), m: new Float32Array(1201) }, C = curvaPor(this.P, 4); let k = 1; for (let i = 0; i <= 1200; i++) { const z = i - 540; while (k < C.length - 1 && C[k][1] < z) k++; const f = lim((z - C[k - 1][1]) / (C[k][1] - C[k - 1][1]), 0, 1); t.x[i] = lerp(C[k - 1][0], C[k][0], f); t.m[i] = lerp(C[k - 1][2], C[k][2], f); } return t; },
+  le(k, z) { const t = (this.T || this.tab())[k], v = lim(z + 540, 0, 1199.99), i = v | 0; return lerp(t[i], t[i + 1], v - i); }, eixo(z) { return this.le('x', z); }, meia(z) { return this.le('m', z); },
+  lado(z, s) { return this.meia(z) + (ruido(z / 8.5 + s * 31, s * 7 + 4) - .5) * 6.5 * suave(7, 20, Math.abs(z - PONTE.z)) + (ruido(z / 2.7 + s * 13, 2) - .5) * 1.2; }, // meia largura de um lado, com reentrâncias; lisa junto à ponte
+  dentro(x, z) { if (x > -440 || CAVERNA.em) return -99; const d = x - this.eixo(z); return Math.abs(d) > 42 ? 42 - Math.abs(d) - 8 : this.lado(z, d < 0 ? -1 : 1) - Math.abs(d); },
+  corta(h, x, z) { const s = this.dentro(x, z); if (s <= 0) return h; const q = s + (ruido(x / 12 + 4, z / 12) - .5) * 5 * suave(.5, 4, s), f = suave(0, 1.9, q) * .37 + suave(2.8, 4.8, q) * .35 + suave(5.8, 7.8, q) * .23 + suave(8, 15, q) * .05;
+    return lerp(h, this.FUNDO + 3.2 * ruido(x / 7, z / 7) + 1.4 * ruido(x / 2.6, z / 2.6), f) + (ruido(x / 3.1, z / 3.1 + 7) - .5) * 1.5 * suave(1.5, 4, s); },
+  // caiu: o corpo está bem abaixo da beira
+  caiu(p) { return p.x < -440 && !CAVERNA.em && this.dentro(p.x, p.z) > 1 && p.y < altura(this.eixo(p.z) + this.meia(p.z) + 8, p.z) - 6.5; },
+  segura(p) { if (p.x > -500 + 30) return; const m = this.eixo(p.z) - this.lado(p.z, -1) - .3; if (p.x < m) p.x = m; if (Math.abs(p.z - PONTE.z) < 14 && p.y > -4 && p.x < PONTE.fecha) p.x = PONTE.fecha; },
+  // bichos e cavalos não chegam à beira
+  afasta(p, m = 3) { if (p.x > -430) return false; const l = this.eixo(p.z) + this.lado(p.z, 1) + m; if (p.x >= l) return false; p.x = l; return true; } };
+const PONTE = { x: -511, z: -10, fecha: -526.5 }; // ponte natural de rocha
 /* ---------- Planalto do Sul ---------- */
 // O pé da serra que fechava o Sul, de (202, 222) a (-206, 256), virou o pé de uma escarpa: o chão até ali é o mesmo, ponto por ponto (grade BORV, medida até o contorno
 // antigo), e em cima dela começa o Planalto, que vai até CONTORNO_PL. Sobe-se por duas gargantas (RAMPAS), a única parte em que o pé da escarpa mudou.
@@ -88,7 +109,7 @@ async function montaMundo(respira = () => 0) {
   const caixa = (x0, x1, z0, z1, f) => { const a = lim(Math.floor((x0 + MEIO) / PASSO), 0, NS), b = lim(Math.ceil((x1 + MEIO) / PASSO), 0, NS), c = lim(Math.floor((z0 + MEIOZ) / PASSO), 0, NS), d = lim(Math.ceil((z1 + MEIOZ) / PASSO), 0, NS); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const x = X(i), z = Z(j); if (Math.abs(x) > CENTRO || Math.abs(z) > CENTRO) f(j * N1 + i, x, z); } };
   const H = ALT, B = new Float32Array(NV); // a altura vai sendo montada no próprio lugar
   for (let j = 0; j <= NS; j++) for (let i = 0; i <= NS; i++) { const x = X(i), z = Z(j), k = j * N1 + i, e = Math.max(Math.abs(x), Math.abs(z)); if (e <= CENTRO) { H[k] = alturaCentro(x, z); NIVP[k] = 0; continue; }
-    const sul = z > 200, bv = B[k] = sul ? leGrade(BORV, NB, 7, x, z) : borda(x, z); if (bv < -48 && (!sul || leGrade(BORN, NB, 7, x, z) < -48)) { H[k] = 0; continue; } const w = REGIOES.pesos(x, z), h0 = ondas(x, z); let h = 0; for (let r = 0; r < 6; r++) if (w[r] > 0) h += w[r] * (R[r]?.relevo ? R[r].relevo(x, z, h0) : h0); if (sul) { const q = rampaEm(x, z), g = naGarganta(q, x, z); if (g > 0) h = lerp(h, q[1], g); } H[k] = h; }
+    const sul = z > 200, bv = B[k] = sul ? leGrade(BORV, NB, 7, x, z) : borda(x, z); if (bv < -48 && (!sul || leGrade(BORN, NB, 7, x, z) < -48)) { H[k] = 0; continue; } const w = REGIOES.pesos(x, z), h0 = ondas(x, z); let h = 0; for (let r = 0; r < 7; r++) if (w[r] > 0) h += w[r] * (R[r]?.relevo ? R[r].relevo(x, z, h0) : h0); if (sul) { const q = rampaEm(x, z), g = naGarganta(q, x, z); if (g > 0) h = lerp(h, q[1], g); } H[k] = h; }
   await respira();
   const le = (x, z) => leGrade(H, NS, PASSO, x, z);
   // chão plano dos locais novos
@@ -117,6 +138,7 @@ async function montaMundo(respira = () => 0) {
   await respira();
   // emenda com a região central e encosta do fim do mundo
   for (let j = 0; j <= NS; j++) for (let i = 0; i <= NS; i++) { const x = X(i), z = Z(j), k = j * N1 + i, e = Math.max(Math.abs(x), Math.abs(z)); if (e <= CENTRO) continue; const b = B[k]; if (D[k] < 12) NIVP[k] = D[k] > 1.5 ? Math.min(L[k], H[k] - .42 - D[k] * .06) : L[k]; /* chão seco mais baixo que o rio, do outro lado do barranco: não é leito */ if (e < COSTURA) H[k] = lerp(alturaCentro(x, z), H[k], suave(CENTRO, COSTURA, e)); if (z > 200) { const p = noPlanalto(x, z), g = 1 - naGarganta(rampaEm(x, z), x, z), n = p > 0 ? leGrade(BORN, NB, 7, x, z) : 99, bruto = paredePlanalto(p, 1 - g) * suave(3.5, 8, TRI[k]); if (bruto > 0) H[k] += ((ruido(x / 6.5 + 9, z / 6.5) - .5) * 6.5 + (ruido(x / 2.6, z / 2.6 + 5) - .5) * 2.6 + 1.5 * Math.sin(H[k] * 1.05 + ruido(x / 15, z / 15 + 3) * 8)) * bruto; /* ressaltos e fendas nas paredes */ if (b < 12) H[k] += muroSerra(b, x, z) * (1 - p) * g; if (n < 12) H[k] += muroSerra(n, x, z) * p * g; } else if (b < 12) H[k] += muroSerra(b, x, z); }
+  for (let j = 0; j <= NS; j++) for (let i = 0; X(i) < -440; i++) H[j * N1 + i] = CANION.corta(H[j * N1 + i], X(i), Z(j));
   // quadrados com água. Onde um degrau de cascata corta o quadrado, vale o nível de baixo
   for (let j = 0; j < NS; j++) for (let i = 0; i < NS; i++) { const k = j * N1 + i, x = X(i), z = Z(j), c = [k, k + 1, k + N1, k + N1 + 1]; let m = 1e9, n = 1e9, d = 99, alto = -1e9; if (Math.abs(x + .9) < CENTRO && Math.abs(z + .9) < CENTRO) { if (Math.abs(x - rioX(z)) > 26) continue; n = 0; d = 0; m = Math.min(H[k], H[k + 1], H[k + N1], H[k + N1 + 1]); }
     else for (const q of c) { if (H[q] < m) m = H[q]; if (D[q] < 1.5) { if (L[q] < n) n = L[q]; if (L[q] > alto) alto = L[q]; } if (D[q] < d) d = D[q]; } if (d < .6 && n < 1e8 && m < n + .06) NIV[j * NS + i] = alto - n > .05 && alto - n < .8 ? (n + alto) / 2 : n; }
@@ -138,7 +160,7 @@ function empurra(p, r, alto = 1.7) { // tira o corpo de dentro dos obstáculos
   noMundo(p);
 }
 // fim do mundo: o corpo é levado de volta para dentro, no sentido em que a encosta desce
-function noMundo(p) { if (CAVERNA.em) return CAVERNA.segura(p); if (Math.abs(p.x) < CENTRO && Math.abs(p.z) < CENTRO) return; for (let i = 0; i < 4; i++) { const b = borda(p.x, p.z); if (b >= LIMITE) return; const gx = borda(p.x + 2, p.z) - borda(p.x - 2, p.z), gz = borda(p.x, p.z + 2) - borda(p.x, p.z - 2), l = Math.hypot(gx, gz) || 1; p.x += gx / l * (LIMITE - b + .01); p.z += gz / l * (LIMITE - b + .01); } }
+function noMundo(p) { if (CAVERNA.em) return CAVERNA.segura(p); if (Math.abs(p.x) < CENTRO && Math.abs(p.z) < CENTRO) return; CANION.segura(p); for (let i = 0; i < 4; i++) { const b = borda(p.x, p.z); if (b >= LIMITE) return; const gx = borda(p.x + 2, p.z) - borda(p.x - 2, p.z), gz = borda(p.x, p.z + 2) - borda(p.x, p.z - 2), l = Math.hypot(gx, gz) || 1; p.x += gx / l * (LIMITE - b + .01); p.z += gz / l * (LIMITE - b + .01); } }
 // paredões (a serra em volta, a parede das cascatas): ninguém sobe andando. Só existe fora da região central. x0, z0: de onde o corpo veio
 const INGREME = 1.55; // subida por metro andado
 function paredao(p, x0, z0, dt = 0) { if (CAVERNA.em || Math.abs(p.x) < CENTRO && Math.abs(p.z) < CENTRO) return; const y = altura(p.x, p.z); if (p.y > y + .3) return; const gx = (altura(p.x + .5, p.z) - altura(p.x - .5, p.z)), gz = (altura(p.x, p.z + .5) - altura(p.x, p.z - .5)), g = Math.hypot(gx, gz); if (g < INGREME) return;
