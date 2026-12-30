@@ -36,7 +36,10 @@ const DADOS = {
       desc: 'Arrancada do Lobo Alfa no covil. O cheiro dela ainda assusta a mata.' },
     // empurra: até quantos metros um golpe de Esmagamento lança um inimigo muito leve; o peso de cada bicho (animais.peso, em kg) reduz isso
     garra:   { nome: 'Garra Bruta', tipo: 'trofeu', empurra: 4.5, efeito: 'Golpes de Esmagamento empurram o inimigo; quanto mais leve, mais longe',
-      desc: 'Arrancada do Urso-Cinzento Dominante. Ainda parece pesar tanto quanto a pata dele.' }
+      desc: 'Arrancada do Urso-Cinzento Dominante. Ainda parece pesar tanto quanto a pata dele.' },
+    // reduz: fração do dano recebido que o couro segura
+    couro:   { nome: 'Couro Grutal', tipo: 'trofeu', reduz: .1, efeito: '−10% de todo dano recebido',
+      desc: 'Uma tira da pele do Troll-Grutal, grossa como casca. A lâmina escorrega nela.' }
   },
   inicio: { itens: { espada: 1, fruta: 3 }, barra: ['espada', 'fruta', null, null], ouro: 0 },
   atributos: [
@@ -71,7 +74,9 @@ const DADOS = {
     // coice: dano de um cavalo que revida; vau: água (m) em que o cavalo solto ainda entra
     cavalo: { nome: 'Cavalo', peso: 480, vida: 600, andar: 1.35, correr: 9.5, xp: 60, carne: 5, raio: .95, altura: 1.55, longo: .92, grosso: .33, resist: {}, bravo: true, coice: 34, vau: .8, vira: 3.6 },
     // longo e grosso: metade do comprimento e da largura do corpo, para o jogador não entrar nele
-    urso:  { nome: 'Urso-Pardo', peso: 430, vida: 420, andar: 1.3, correr: 7, xp: 120, carne: 6, raio: 1.0, altura: 1.35, longo: 1.04, grosso: .42, resist: {} }
+    urso:  { nome: 'Urso-Pardo', peso: 430, vida: 420, andar: 1.3, correr: 7, xp: 120, carne: 6, raio: 1.0, altura: 1.35, longo: 1.04, grosso: .42, resist: {} },
+    // só o chefão usa: em pé, alto e largo (bipede). O corpo e os golpes estão em troll.js
+    troll: { nome: 'Troll-Grutal', peso: 1400, vida: 4000, andar: 1.6, correr: 3, xp: 400, carne: 8, raio: .95, altura: 3.2, bipede: true, resist: {} }
   },
   // Cavalo domado. frutas: quantas ele pede; max: cavalos por jogador; velocidades em m/s (o jogador corre a 7); pulo: impulso; divide: chance de o golpe pegar no cavalo, e não em quem monta
   cavalo: { frutas: 3, max: 3, passo: 1.9, trote: 4.9, galope: 13, nado: 2.8, pulo: 6.3, divide: .5, cura: 2, xp: 80 },
@@ -109,20 +114,32 @@ const DADOS = {
   //   golpes: nome do roteiro em GOLPES_CHEFE (chefoes.js); especial: números do golpe especial
   //   xp: primeira vitória; xpRepetido: fração nas seguintes; recompensas: um troféu só é dado na primeira; uma arma, só a quem não a tem
   chefoes: [
-    { id: 'alfa', nome: 'Lobo Alfa', titulo: 'Senhor do Covil', base: 'lobo', escala: 1.2, pele: 'alfa', vida: 420, dano: 22,
+    { id: 'alfa', nome: 'Lobo Alfa', titulo: 'Senhor do Covil', base: 'lobo', escala: 1.2, pele: 'alfa', vida: 760, dano: 30, ritmo: [1.16, 1.42], fase2: .6, // ritmo: pressa antes e depois de ficar furioso; fase2: fração da vida em que isso acontece
       area: { nome: 'Covil do Alfa', x: 144, z: -135, raio: 18, entrada: 2.68, pedras: 15 }, golpes: 'lobo',
-      especial: { nome: 'Bote na garganta', aviso: .8, primeiro: 8, intervalo: 12, tempo: 2.8, apertos: 3, dano: 100, tonto: 1.5, sobre: -.20 },
+      especial: { nome: 'Bote na garganta', aviso: .68, primeiro: 6, intervalo: 9, tempo: 2.5, apertos: 4, dano: 120, tonto: 1.1, sobre: -.20 },
       xp: 350, xpRepetido: .4, recompensas: { ouro: 60, carne: 4, presa: 1 } },
-    { id: 'urso', nome: 'Urso-Cinzento Dominante', titulo: 'Dono do Barranco', base: 'urso', escala: 1, pele: 'cinzento', vida: 1200, dano: 30, atordoa: 1.3, // atordoa: segundos tonto depois de uma defesa perfeita
+    { id: 'urso', nome: 'Urso-Cinzento Dominante', titulo: 'Dono do Barranco', base: 'urso', escala: 1, pele: 'cinzento', vida: 1650, dano: 35, atordoa: 1.2, // atordoa: segundos tonto depois de uma defesa perfeita
       area: { nome: 'Barranco do Urso', x: -86, z: 197, raio: 21, entrada: 2.58, estilo: 'urso' }, golpes: 'urso',
       // dur: segundos do golpe inteiro (o aviso é a primeira metade); empurra: metros. avanca: passo dado na hora de bater
-      patada: { dano: 30, dur: 1.0, empurra: 1.3, alcance: 1.05, avanca: .9 },
-      mordida: { dano: 48, dur: 1.45, empurra: .6, alcance: .95, avanca: 1.7 },
+      patada: { dano: 35, dur: .92, empurra: 1.5, alcance: 1.12, avanca: 1.2 },
+      mordida: { dano: 55, dur: 1.3, empurra: .7, alcance: 1.0, avanca: 2.1 },
       // aviso: segundos até as patas baterem no chão; danoBorda: o que ainda dói na beira do raio; queda: segundos no chão; folga: segundos sem levar
       // golpe depois de levantar; pulo: altura (m) que o pulo precisa ter na hora do impacto; guarda: fração do dano que a guarda segura
-      especial: { nome: 'Esmagamento', aviso: 1.75, primeiro: 6, intervalo: 10, dano: 64, danoBorda: 20, raio: 5.4, queda: 2.2, folga: .9, pulo: .82, guarda: .4, aberto: 1.8 },
-      furia: { vida: .4, ritmo: 1.18, intervalo: 7.5 }, // com menos desta fração da vida ele apressa os mesmos golpes
-      xp: 800, xpRepetido: .4, recompensas: { ouro: 140, carne: 6, garra: 1, maca: 1 } }
+      especial: { nome: 'Esmagamento', aviso: 1.45, primeiro: 5, intervalo: 8, dano: 72, danoBorda: 24, raio: 5.8, queda: 2.2, folga: .9, pulo: .82, guarda: .4, aberto: 1.55 },
+      furia: { vida: .5, ritmo: 1.22, intervalo: 6.5 }, // com menos desta fração da vida ele apressa os mesmos golpes
+      xp: 800, xpRepetido: .4, recompensas: { ouro: 140, carne: 6, garra: 1, maca: 1 } },
+    // cav: caverna onde ele vive (cavernas.js). A área fica nas coordenadas de dentro (3000 + x, 3000 + z); entrada aponta para o túnel
+    { id: 'troll', nome: 'Troll-Grutal', titulo: 'Fome das Profundezas', base: 'troll', escala: 1, vida: 4000, dano: 30, atordoa: 1.5, cav: 'covil-grutal', silencio: 'A caverna está em silêncio',
+      resist: { Corte: 'Resistente', Esmagamento: 'Resistente', Chamas: 'Fraco', Luz: 'Fraco' },
+      area: { nome: 'Salão do Grutal', x: 3006, z: 2925, raio: 15.5, entrada: Math.PI / 2, estilo: 'caverna' }, golpes: 'troll', passo: [1.9, 2.9], perto: 2.75, // passo: m/s perto e longe
+      // dur: segundos do golpe inteiro; empurra: metros; avanca: passo dado ao bater, se o alvo estiver a mais de 'para' metros
+      soco: { dano: 28, dur: .98, empurra: 3.6, alcance: 1.15, avanca: 1.0, para: 2.1 },
+      mordida: { dano: 58, dur: 1.55, empurra: .8, alcance: 1.05, avanca: 1.3, para: 2.0 },
+      agarrao: { porSegundo: 30, dur: 1.5, alcance: 2.55, avanca: 1.5, para: 1.5, apertos: 5, tempo: 3, intervalo: 11 }, // só termina com os 5 toques; tempo: só o ritmo do anel do botão
+      rocha: { dano: 38, dur: 2.6, derruba: 2.2, veloz: 17, queda: 9, raio: .85, mira: .8, guarda: .4, intervalo: 6.5 }, // veloz: m/s; mira: quanto antecipa o rumo do jogador
+      especial: { nome: 'Pisão', aviso: 1.35, primeiro: 7, intervalo: 11, dano: 44, danoBorda: 14, raio: 5.6, queda: 2, folga: .9, pulo: .8, guarda: .4, aberto: 1.4 },
+      medo: { raio: 5.5, solta: 7.5, furia: 2.6 }, // metros em que a tocha o faz recuar, em que ele se acalma, e o raio depois de irritado
+      furia: { vida: .35, ritmo: 1.22, intervalo: 8 }, xp: 1500, xpRepetido: .4, recompensas: { ouro: 300, carne: 8, couro: 1 } }
   ],
   rebanhos: [
     ['boi', -9, -13, 5], ['cervo', 25, -20, 5], ['cervo', 60, 20, 4], ['cervo', -80, 30, 4], ['cervo', 50, -140, 4],
@@ -151,7 +168,8 @@ const DADOS = {
     ['Seu cavalo','O botão da ferradura (ou H, para assobiar) chama o cavalo e dá as ordens: Seguir, Ficar e Mandar embora (G alterna Seguir e Ficar; J manda embora). Montado, dá para atacar, mas não para bloquear nem esquivar. Ele não entra em cavernas, casas nem nas arenas dos chefões. M mostra no mapa onde cada um está.'],
     ['Raposas','A raposa-vermelha é arisca e foge de longe. Agachado você chega mais perto. Ela espreita gansos, perus e corvos, e os lobos correm atrás dela.'],
     ['Chefões','Cada chefão vive numa área própria, marcada no mapa, e não sai dela. A luta começa quando você entra; se fugir, ele recupera a vida. Depois de vencê-lo, entre na arena e toque em Lutar Novamente (ou E) para enfrentá-lo outra vez. Ataque quando ele terminar o golpe e ficar ofegante.'],
-    ['Lobo Alfa','As mordidas podem ser bloqueadas; o Bote na garganta, dos olhos acesos, só pode ser evitado saindo da frente ou esquivando na hora do salto. Se ele o derrubar, aperte Sair (ou E, ou o clique) três vezes antes que o tempo acabe.'],
+    ['Lobo Alfa','As mordidas podem ser bloqueadas; o Bote na garganta, dos olhos acesos, só pode ser evitado saindo da frente ou esquivando na hora do salto. Se ele o derrubar, aperte Sair (ou E, ou o clique) quatro vezes antes que o tempo acabe.'],
+    ['Troll-Grutal','Vive no fundo da Caverna do Grutal, nos Campos do Abismo. A pele resiste a corte e a esmagamento, mas queima fácil. Com a tocha na mão, e perto dele, ele cobre o rosto e recua; também evita o clarão que cai do teto. No Agarrão, aperte Sair (ou E, ou o clique) cinco vezes. A Rocha e o Pisão derrubam: esquive, saia da frente ou, no Pisão, pule na hora. Irritado, quase não liga para o fogo.'],
     ['Urso-Cinzento','A Patada é rápida e empurra; a Mordida demora mais e dói mais. As duas podem ser bloqueadas, mas gastam muita estamina. Quando ele ficar em pé, saia do círculo no chão: o Esmagamento derruba por 2,2 segundos e nenhuma guarda segura. Também vale esquivar, ou pular, bem na hora em que as patas batem.'],
     ['Itens','Use E ou toque no aviso perto de baús e objetos. Abra o inventário com I, escolha um item e selecione um dos quatro espaços. Use 1 a 4 ou a roda do mouse para trocar de item.'],
     ['Sobrevivência','Coma frutas e carne. Beba no rio a oeste. Segure C ou o botão de mergulho em água funda e solte para subir. Sem comida, água ou ar, você perde vida.'],

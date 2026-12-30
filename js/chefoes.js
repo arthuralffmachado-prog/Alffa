@@ -24,9 +24,9 @@ const CHEFOES = {
   /* ---------- criação e salvamento ---------- */
   cria(cena) {
     for (const D of DADOS.chefoes) { const b = DADOS.animais[D.base], A = D.area, d = { ...b, nome: D.nome, vida: D.vida, dano: D.dano, raio: b.raio * D.escala, altura: b.altura * D.escala, resist: D.resist || {} };
-      const m = criaAnimal(D.base, D.modelo ?? 0, { pele: D.pele, escala: D.escala }), a = { tipo: 'chefe', d, m, i: 900 + this.lista.length, cx: A.x, cz: A.z, p: new V3(A.x, altura(A.x, A.z), A.z), dir: Math.atan2(-Math.cos(A.entrada), -Math.sin(A.entrada)), vida: D.vida, est: 'chefe', t: 0, vel: 0, rec: 0, saque: 0 };
-      const c = a.chefe = { D, a, est: 'calmo', fase: 1, tempo: 0, esp: null, f: 0, alto: 0, bote: false, roteiro: null, levou: 0, esquiva: 0, tEsp: 0, fora: 0, forca: false, olhos: olhosDoChefe(a, D.base), saque: null, v: { d: 99, x: 0, z: 0 } };
-      m.o.position.copy(a.p); cena.add(m.o); J.animais.push(a); this.lista.push(c); c.arena = montaArena(cena, D); }
+      const troll = D.base === 'troll', m = troll ? TROLL.cria() : criaAnimal(D.base, D.modelo ?? 0, { pele: D.pele, escala: D.escala }), a = { tipo: 'chefe', d, m, i: 900 + this.lista.length, cx: A.x, cz: A.z, p: new V3(A.x, D.cav ? 0 : altura(A.x, A.z), A.z), dir: Math.atan2(-Math.cos(A.entrada), -Math.sin(A.entrada)), vida: D.vida, est: 'chefe', t: 0, vel: 0, rec: 0, saque: 0 };
+      const c = a.chefe = { D, a, est: 'calmo', fase: 1, tempo: 0, esp: null, f: 0, alto: 0, bote: false, roteiro: null, levou: 0, esquiva: 0, tEsp: 0, fora: 0, forca: false, olhos: troll ? [] : olhosDoChefe(a, D.base), saque: null, v: { d: 99, x: 0, z: 0 } };
+      m.o.position.copy(a.p); this.lista.push(c); if (D.cav) { a.unico = true; m.o.rotation.order = 'YXZ'; c.arena = { pedras: [], quadro() {} }; continue; } /* só existe dentro da caverna dele: CAVERNA.monta */ cena.add(m.o); J.animais.push(a); c.arena = montaArena(cena, D); }
     this.linha = linhaDoGolpe(cena); this.anel = anelDoGolpe(cena); },
   som(dt) { const c = this.atual; SOM.batalha(c && !J.morto ? 1 : 0, c?.fase, dt); },
   // o que fica no save de cada chefe: achou, venceu (vezes), volta (1 enquanto está vencido), espolio (recompensa ainda no chão)
@@ -36,9 +36,12 @@ const CHEFOES = {
     for (const c of this.lista) { const r = this.reg(c); this.tiraSaque(c); if (r.volta > 0) { this.poe(c); c.a.est = c.est = 'morto'; c.a.t = 0; c.a.m.o.visible = false; } else this.poe(c); if (r.espolio) this.entrega(c);
       // quem salvou dentro da área recomeça na entrada, para não acordar no meio da luta
       if (c.est !== 'morto' && Math.hypot(J.pos.x - c.a.cx, J.pos.z - c.a.cz) < c.D.area.raio + 3) this.leva(c); } },
+  // o chefe que mora numa caverna: posto em cena ao entrar, tirado ao sair
+  naCaverna(dt) { for (const a of J.animais) if (a.chefe) { if (ONLINE.on && ONLINE.copia(a, dt)) continue; this.quadro(a, dt); } empurroes(dt); ROCHAS.quadro(dt); },
+  encostado(c) { return !!c.D.cav && CAVERNA.em && CAVERNA.folga(c.a.p.x, c.a.p.z) < 1.25; },
   leva(c) { const e = this.entrada(c.D), R = c.D.area.raio + 6; J.pos.set(c.a.cx + e.x * R, 0, c.a.cz + e.z * R); J.pos.y = altura(J.pos.x, J.pos.z); J.s.dir = J.giro = Math.atan2(e.x, e.z); J.s.incl = -.08; J.camP = null; J.vx = J.vz = J.vy = 0; },
   // chefe inteiro, no centro, sem luta
-  poe(c) { const a = c.a; a.alto = 0; a.imp = null; Object.assign(c, { est: 'calmo', fase: 1, tempo: 0, tonto: -1, esp: null, f: 0, alto: 0, bote: false, roteiro: null, levou: 0, esquiva: 0, tEsp: 0, fora: 0, sumiu: false, resp: 2, pisa: 0 }); Object.assign(a, { est: 'chefe', vida: a.d.vida, vel: 0, saque: 0 }); a.p.set(a.cx, altura(a.cx, a.cz), a.cz); a.dir = Math.atan2(-Math.cos(c.D.area.entrada), -Math.sin(c.D.area.entrada)); a.m.o.rotation.z = 0; a.m.o.position.copy(a.p); this.olhar(c, 0); },
+  poe(c) { const a = c.a; a.alto = 0; a.imp = null; Object.assign(c, { est: 'calmo', fase: 1, tempo: 0, tonto: -1, esp: null, f: 0, alto: 0, bote: false, roteiro: null, levou: 0, esquiva: 0, tEsp: 0, fora: 0, sumiu: false, resp: 2, pisa: 0 }); Object.assign(a, { est: 'chefe', vida: a.d.vida, vel: 0, saque: 0 }); a.p.set(a.cx, c.D.cav && !CAVERNA.em ? 0 : altura(a.cx, a.cz), a.cz); if (c.D.cav) { a.m.irrita(0); c.fogo = false; } a.dir = Math.atan2(-Math.cos(c.D.area.entrada), -Math.sin(c.D.area.entrada)); a.m.o.rotation.z = 0; a.m.o.position.copy(a.p); this.olhar(c, 0); },
   estado(c) { const r = this.reg(c); return !r.achou ? ['Ainda não encontrado', ''] : r.volta > 0 ? ['Derrotado', 'Entre na arena para lutar novamente'] : r.venceu ? ['De volta ao covil', `Vencido ${r.venceu} ${r.venceu === 1 ? 'vez' : 'vezes'}`] : ['À espreita', `${c.D.vida} HP`]; },
 
   /* ---------- quadro a quadro ---------- */
@@ -46,6 +49,7 @@ const CHEFOES = {
     const c = a.chefe, D = c.D, A = D.area, P = J.pos, r = this.reg(c), o = a.m.o, v = c.v; v.x = P.x - a.p.x; v.z = P.z - a.p.z; v.d = Math.hypot(v.x, v.z); const dc = Math.hypot(P.x - a.cx, P.z - a.cz); c.dc = dc;
     if (!r.achou && dc < A.raio + 14) { r.achou = 1; UI.local(A.nome); ganhaXP(DADOS.xp.descoberta); }
     c.arena.quadro(dt, c.est === 'luta', dc); if (c.saque && (dc > A.raio + 5 || J.morto)) this.entrega(c);
+    if (a.est === 'morto' && a.d.bipede) return this.tombaTroll(c, dt, dc);
     if (a.est === 'morto') { a.t += dt; if (a.t < 90 && !c.sumiu) { o.rotation.z = lerp(o.rotation.z, 1.5, Math.min(1, dt * (a.d.longo ? 2.8 : 6))); if (a.d.longo && !c.tombou && a.t > .55) { c.tombou = true; SOM.impactoUrso(.6); J.tremor = Math.max(J.tremor, .9); poeiraEm(a.p.x, a.p.z, 16, 1.6); } o.position.set(a.p.x, a.p.y + .15, a.p.z); } o.visible = o.visible && a.t < 90 && dc < 105; c.sumiu ||= !o.visible; return; } // vencido: só volta pelo botão Lutar Novamente (repete)
     o.visible = v.d < 105; if (v.d > 130) return; c.esquiva -= dt;
     if (c.est === 'calmo') { this.passeia(c, dt); if (!J.morto && !J.nado && dc < A.raio - 1.5 && !(J.levanta > 0)) this.comeca(c); }
@@ -53,9 +57,10 @@ const CHEFOES = {
     else { c.tempo += dt; c.tEsp -= dt; c.fora = dc > A.raio + 1 ? c.fora + dt : 0;
       if (!J.preso && (dc > A.raio + this.MARGEM || c.fora > 6 || J.nado)) { UI.aviso(`${D.nome} recuperou as forças`); this.para(c); }
       else if (J.morto && !J.preso && !c.festa) { c.festa = true; this.olhar(c, 0); this.linha.visible = this.anel.visible = false; c.a.alto = c.alto = 0; c.bote = false; c.roteiro = comemora(c); c.roteiro.next(); }
-      else { if (c.fora > .1 && !c.avisou) { c.avisou = true; UI.aviso('Volte ao círculo ou o chefe se recupera'); } if (!c.fora) c.avisou = false; const q = c.roteiro.next(dt); if (q.done && c.est === 'luta') this.para(c); } }
+      else { if (c.fora > .1 && !c.avisou) { c.avisou = true; UI.aviso(D.cav ? 'Volte ao salão ou o chefe se recupera' : 'Volte ao círculo ou o chefe se recupera'); } if (!c.fora) c.avisou = false; const q = c.roteiro.next(dt); if (q.done && c.est === 'luta') this.para(c); } }
     if (a.est === 'morto') return; // o roteiro pode ter terminado a luta
-    a.p.y = altura(a.p.x, a.p.z) + c.alto; o.position.copy(a.p); o.rotation.y = a.dir; cambaleia(a, c.tonto ?? -1, dt); if (a.d.longo) pesaChefe(c, dt); const tt = !c.esp && a.tonto > .02; if (o.visible) a.m.anima(dt, a.vel, false, c.bote, tt ? 'preparo' : c.esp, tt ? a.tonto * .6 : c.f); },
+    a.p.y = altura(a.p.x, a.p.z) + c.alto; o.position.copy(a.p); o.rotation.y = a.dir; cambaleia(a, c.tonto ?? -1, dt); if (a.d.longo || a.d.bipede) pesaChefe(c, dt); const tt = !c.esp && a.tonto > .02; if (o.visible) a.m.anima(dt, a.vel, false, c.bote, tt ? 'preparo' : c.esp, tt ? a.tonto * .6 : c.f); },
+  tombaTroll(c, dt, dc) { const a = c.a, o = a.m.o; a.t += dt; if (a.t < 90 && !c.sumiu) { if (!c.tombou && a.t > 1.35) { c.tombou = true; const k = lim(1.1 - dc / 26, .2, 1); SOM.impactoUrso(k); J.tremor = Math.max(J.tremor, 1.5 * k); poeiraEm(a.p.x + Math.sin(a.dir), a.p.z + Math.cos(a.dir), 18, 1.8); } a.p.y = altura(a.p.x, a.p.z); o.position.copy(a.p); o.rotation.set(0, a.dir, 0); o.visible = dc < 70; if (o.visible) a.m.anima(dt, 0, false, false, 'morre', Math.min(1, a.t / 2.1)); } else { c.sumiu = true; o.visible = false; } },
   passeia(c, dt) { const a = c.a, v = c.v; a.t -= dt; if (v.d < 34 && !J.morto) { a.vel = 0; encara(c, dt, 3); c.alvo = null; return; } if (a.t < 0) { a.t = sorteia(4, 9); const g = sorteia(0, 6.28), R = sorteia(1, 6); c.alvo = Math.random() < .6 ? [a.cx + Math.cos(g) * R, a.cz + Math.sin(g) * R] : null; }
     if (c.alvo) { const x = c.alvo[0] - a.p.x, z = c.alvo[1] - a.p.z; Math.hypot(x, z) < .6 ? c.alvo = null : anda(c, dt, x, z, 1.3); } else a.vel = 0; },
   // não deixa o chefe sair da área
@@ -68,11 +73,11 @@ const CHEFOES = {
   olhar(c, f) { for (const m of c.olhos) { m.visible = f > .02; m.scale.setScalar(.03 + .055 * f); m.material.opacity = f; } },
 
   /* ---------- dano recebido, vitória e recompensas ---------- */
-  fere(a, n, cab, fr, tipo) { const c = a.chefe, A = c.D.area; c.dc = Math.hypot(J.pos.x - a.cx, J.pos.z - a.cz); if (c.est !== 'luta' || c.dc > A.raio + 1) { if (J.t - (c.tAviso ?? -9) > 3) { c.tAviso = J.t; UI.aviso(c.est === 'luta' ? 'Golpes de fora do círculo não o ferem' : `Entre no ${A.nome} para enfrentar ${c.D.nome}`); } return; }
-    if (c.festa) return; a.vida = Math.max(0, a.vida - n); c.levou = n; a.p.addScaledVector(fr, a.d.longo ? .03 : .12); if (tipo === 'Esmagamento') garraBruta(a, fr); a.m.dor?.(Math.random() < .5 ? -1 : 1); SOM.acerto(); UI.chefe(c, cab, Math.round(n)); faisca(cabeca(a), cab); if (a.vida <= 0) this.vence(c); },
+  fere(a, n, cab, fr, tipo) { const c = a.chefe, A = c.D.area; c.dc = Math.hypot(J.pos.x - a.cx, J.pos.z - a.cz); if (c.est !== 'luta' || c.dc > A.raio + 1) { if (J.t - (c.tAviso ?? -9) > 3) { c.tAviso = J.t; UI.aviso(c.est === 'luta' ? c.D.cav ? 'Chegue mais perto: daqui os golpes não o ferem' : 'Golpes de fora do círculo não o ferem' : `Entre no ${A.nome} para enfrentar ${c.D.nome}`); } return; }
+    if (c.festa) return; a.vida = Math.max(0, a.vida - n); c.levou = n; a.p.addScaledVector(fr, a.d.longo ? .03 : a.d.bipede ? .015 : .12); if (tipo === 'Chamas') c.fogo = true; if (tipo === 'Esmagamento') garraBruta(a, fr); a.m.dor?.(Math.random() < .5 ? -1 : 1); SOM.acerto(); UI.chefe(c, cab, Math.round(n)); faisca(cabeca(a), cab); if (a.vida <= 0) this.vence(c); },
   vence(c) { const a = c.a, D = c.D, r = this.reg(c), prima = !r.venceu; if (J.preso?.c === c) this.solta(); this.olhar(c, 0); this.linha.visible = this.anel.visible = false; a.alto = 0; a.imp = null; Object.assign(c, { est: 'morto', roteiro: null, tonto: -1, esp: null, f: 0, alto: 0, bote: false, sumiu: false }); Object.assign(a, { est: 'morto', t: 0, vel: 0, vida: 0 }); a.p.y = altura(a.p.x, a.p.z);
-    r.venceu++; r.volta = 1; r.espolio = prima ? 2 : 1; if (this.atual === c) this.atual = null; UI.chefe(null); J.lentidao = J.calmo ? 0 : .9; J.tremor = 1; SOM.vitoria(); UI.faixa(`${D.nome} derrotado`, prima ? D.base === 'urso' ? 'O barranco está em silêncio' : 'O covil está em silêncio' : 'Mais uma vez'); ganhaXP(Math.round(D.xp * (prima ? 1 : D.xpRepetido))); this.largaSaque(c); salva(); },
-  largaSaque(c) { this.tiraSaque(c); const a = c.a, g = Math.atan2(J.pos.z - a.p.z, J.pos.x - a.p.x) + .5, L = a.d.longo ? 2.3 : 1.35, x = a.p.x + Math.cos(g) * L, z = a.p.z + Math.sin(g) * L, o = modeloSaque(this.reg(c).espolio === 2, a.d.longo); o.position.set(x, altura(x, z), z); cena.add(o); c.saque = { o, x, z }; },
+    r.venceu++; r.volta = 1; r.espolio = prima ? 2 : 1; if (this.atual === c) this.atual = null; UI.chefe(null); J.lentidao = J.calmo ? 0 : .9; J.tremor = 1; SOM.vitoria(); UI.faixa(`${D.nome} derrotado`, prima ? D.silencio || D.base === 'urso' ? D.silencio || 'O barranco está em silêncio' : 'O covil está em silêncio' : 'Mais uma vez'); ganhaXP(Math.round(D.xp * (prima ? 1 : D.xpRepetido))); this.largaSaque(c); salva(); },
+  largaSaque(c) { this.tiraSaque(c); const a = c.a, g = Math.atan2(J.pos.z - a.p.z, J.pos.x - a.p.x) + .5, L = a.d.bipede ? 2.7 : a.d.longo ? 2.3 : 1.35, x = a.p.x + Math.cos(g) * L, z = a.p.z + Math.sin(g) * L, o = modeloSaque(this.reg(c).espolio === 2, a.d.longo); o.position.set(x, altura(x, z), z); cena.add(o); c.saque = { o, x, z }; },
   tiraSaque(c) { if (c.saque) { cena.remove(c.saque.o); c.saque = null; } },
   entrega(c) { const r = this.reg(c); if (!r.espolio) return; const prima = r.espolio === 2, t = []; r.espolio = 0; this.tiraSaque(c); for (const k in c.D.recompensas) { const n = c.D.recompensas[k], unico = DADOS.itens[k]?.tipo === 'trofeu'; if (unico && (!prima || J.s.itens[k]) || DADOS.itens[k]?.tipo === 'corpo' && J.s.itens[k]) continue; recebe(k, n); t.push(unico ? DADOS.itens[k].nome : `${n}× ${k === 'ouro' ? 'Ouro' : DADOS.itens[k].nome}`); if (unico) UI.aviso(`${DADOS.itens[k].nome}: ${DADOS.itens[k].efeito}`); } UI.aviso(t.join(' · ')); SOM.bau(); UI.hud(); salva(); },
   interacao(v) { for (const c of this.lista) if (c.saque) { const d = Math.hypot(J.pos.x - c.saque.x, J.pos.z - c.saque.z); if (d < 3) v(d * .5, { txt: 'Recolher espólio', faz: () => { gesto('carne', c.saque.x, altura(c.saque.x, c.saque.z) + .15, c.saque.z, .85); this.entrega(c); } }); }
@@ -89,11 +94,14 @@ const CHEFOES = {
   podePrender: () => !J.preso && !J.morto && !J.nado && !(J.levanta > 0) && !(J.invul > 0) && !invulEsquiva() && J.pos.y - altura(J.pos.x, J.pos.z) < 1,
   prende(c) { const a = c.a, l = Math.hypot(c.v.x, c.v.z) || 1, x = -Math.sin(a.dir), z = -Math.cos(a.dir); J.preso = { c, fase: 'cai', n: 0, resta: c.D.especial.tempo, k: 0, x, z, puxao: 0, morde: 0 }; J.costas = true; J.golpe = -1; J.fila = false; J.para = 0; J.acao = null; if (J.guarda) J.avisaBote = true; J.guarda = false; J.esq = -1; J.deseq = J.pedeEsq = 0; J.filaAtaque = false; J.vx = x * 1.5; J.vz = z * 1.5; J.tecla[' '] = J.mergulha = false;
     J.giro = J.s.dir = Math.atan2(x, z); J.s.incl = -.12; J.tremor = 1.4; this.camP = null; SOM.queda(); UI.dor(); document.body.classList.add('preso'); },
-  aperta() { const p = J.preso; if (!p || p.fase !== 'sobre' || J.pausado || !J.ativo || p.n >= p.c.D.especial.apertos) return; p.n++; p.puxao = 1; J.tremor = Math.max(J.tremor, J.calmo ? 0 : 1.1); SOM.empurrao(p.n); navigator.vibrate?.(25); UI.sair(p); },
+  // Agarrão do Troll-Grutal: o jogador fica em pé, suspenso nos braços dele, até apertar o botão as vezes pedidas
+  abraca(c) { const a = c.a; J.preso = { c, E: c.D.agarrao, fase: 'abraco', n: 0, t: 0, resta: c.D.agarrao.tempo, k: 0, x: -Math.sin(a.dir), z: -Math.cos(a.dir), puxao: 0, morde: 0, x0: J.pos.x, y0: J.pos.y, z0: J.pos.z }; J.golpe = -1; J.fila = false; J.para = 0; J.acao = null; J.guarda = false; J.esq = -1; J.deseq = J.pedeEsq = 0; J.filaAtaque = false; J.imp = null; J.vx = J.vz = J.vy = 0; J.tecla[' '] = J.mergulha = false; if (J.agacha) { J.agacha = false; $('#bAgacha').classList.remove('on'); } J.tremor = 1.4; SOM.queda(.6); UI.dor(); document.body.classList.add('preso'); UI.sair(J.preso); if (!J.dicaAbraco) { J.dicaAbraco = true; UI.aviso(document.body.classList.contains('toque') ? 'Aperte Sair 5 vezes para se soltar' : 'Aperte E ou clique 5 vezes para se soltar'); } },
+  segurado(c, dt) { const p = J.preso, a = c.a; if (!p) return; const u = suave(0, .22, p.t), s = Math.sin(a.dir), k = Math.cos(a.dir), sac = Math.sin(p.t * 9) * .02 + p.puxao * .07; J.pos.set(lerp(p.x0, a.p.x - s * (.98 + sac), u), lerp(p.y0, a.p.y + .72 + Math.sin(p.t * 5) * .02, u), lerp(p.z0, a.p.z - k * (.98 + sac), u)); J.vx = J.vz = J.vy = 0; J.degrau = 0; const g = Math.atan2(J.pos.x - a.p.x, J.pos.z - a.p.z); J.giro = g; J.s.dir += angChefe(g + .55 - J.s.dir) * Math.min(1, dt * 5); J.s.incl += (-.02 - J.s.incl) * Math.min(1, dt * 5); },
+  aperta() { const p = J.preso; if (!p || p.fase !== 'sobre' && p.fase !== 'abraco' || J.pausado || !J.ativo || p.n >= (p.E || p.c.D.especial).apertos) return; p.n++; p.puxao = 1; J.tremor = Math.max(J.tremor, J.calmo ? 0 : 1.1); SOM.empurrao(p.n); navigator.vibrate?.(25); UI.sair(p); },
   solta(levanta = false) { const havia = !!J.preso; J.preso = null; UI.sair(null); document.body.classList.remove('preso'); if (J.avisaBote) { J.avisaBote = false; UI.aviso('O Bote na garganta não pode ser bloqueado: esquive na hora do salto'); } if (J.morto) return; if (levanta) { J.levanta = 1; J.invul = Math.max(J.invul || 0, 1.6); } else if (havia) { J.costas = false; J.cai = 0; } }, // o corpo leva ~0,8 s para ficar de pé e tem mais ~0,8 s de folga
 
   // câmera da captura: baixa, perto, do lado da cabeça do jogador, escolhendo um ângulo sem obstáculo
-  camera(dt) { const p = J.preso, fica = p || J.costas && this.camP && (J.morto || J.prim); this.camW = J.prim ? +!!fica : lim(this.camW + (fica ? dt / .28 : -dt / .5), 0, 1); /* em primeira pessoa corta direto, para não atravessar o corpo */ if (this.camW <= 0) { this.camP = null; return; }
+  camera(dt) { const p = J.preso?.fase === 'abraco' ? null : J.preso, fica = p || J.costas && this.camP && (J.morto || J.prim); this.camW = J.prim ? +!!fica : lim(this.camW + (fica ? dt / .28 : -dt / .5), 0, 1); /* em primeira pessoa corta direto, para não atravessar o corpo */ if (this.camW <= 0) { this.camP = null; return; }
     if (!this.camP && p) { const pe = PALCO.w < PALCO.h, m = new V3(J.pos.x + p.x * .55, 0, J.pos.z + p.z * .55); m.y = altura(m.x, m.z) + (pe ? .42 : .62); let bom = null, nota = -1; const cand = new V3(); for (const g of pe ? [.62, .85, .42, 1.1] : [1.05, 1.3, .8, .55]) for (const l of [1, -1]) { const c = Math.cos(g), s = Math.sin(g) * l, R = pe ? 3.1 : 2.6, dx = p.x * c - p.z * s, dz = p.z * c + p.x * s; let q = .6; for (; q < R; q += .15) { cand.set(m.x + dx * (q + .3), m.y + .18 * q, m.z + dz * (q + .3)); if (bloqueado(cand.x, cand.y, cand.z)) break; } if (q > nota + .2) { nota = q; const R1 = Math.max(1.1, Math.min(R, q)); bom = new V3(m.x + dx * R1, m.y + .18 * R1, m.z + dz * R1); bom.y = Math.max(bom.y, altura(bom.x, bom.z) + .4); } }
       this.camP = bom; this.camA = m; }
     if (!this.camP) return; const u = suave(0, 1, this.camW), M = this.mm ||= new T.Matrix4(), q = this.qq ||= new T.Quaternion(), t = J.calmo ? 0 : J.tremor * J.tremor * .03, resp = J.calmo ? 0 : Math.sin(J.t * 2.3) * .015; q.setFromRotationMatrix(M.lookAt(this.camP, this.camA, cam.up)); cam.position.lerp(this.camP, u); cam.position.x += Math.sin(J.t * 71) * t; cam.position.y += Math.sin(J.t * 83) * t + resp; cam.quaternion.slerp(q, u); }
@@ -104,7 +112,7 @@ const angChefe = v => (v % 6.28319 + 9.42478) % 6.28319 - 3.14159;
 function encara(c, dt, giro = 6) { const a = c.a; a.dir += lim(angChefe(Math.atan2(-c.v.x, -c.v.z) - a.dir), -giro * dt, giro * dt); }
 // anda para (x, z) sem sair da área; devolve true quando bate no limite ou numa pedra. vira = 0 mantém o rumo do corpo
 function anda(c, dt, x, z, vel, vira = 8) { const a = c.a, l = Math.hypot(x, z); if (l < .01) { a.vel = 0; return false; } const ux = x / l, uz = z / l; if (vira) a.dir += lim(angChefe(Math.atan2(-ux, -uz) - a.dir), -vira * dt, vira * dt);
-  a.p.x += ux * vel * dt; a.p.z += uz * vel * dt; a.vel = vel; const px = a.p.x, pz = a.p.z, y = a.p.y; a.p.y = altura(px, pz); empurra(a.p, a.d.longo ? .85 : .5, 1.2); a.p.y = y; const dx = a.p.x - a.cx, dz = a.p.z - a.cz, d = Math.hypot(dx, dz), R = c.D.area.raio - (a.d.longo ? 3.2 : 2.6); if (d > R) { a.p.x = a.cx + dx / d * R; a.p.z = a.cz + dz / d * R; } return Math.hypot(a.p.x - px, a.p.z - pz) > vel * dt * .5; }
+  a.p.x += ux * vel * dt; a.p.z += uz * vel * dt; a.vel = vel; const px = a.p.x, pz = a.p.z, y = a.p.y; a.p.y = altura(px, pz); empurra(a.p, a.d.longo ? .85 : a.d.bipede ? .8 : .5, 1.2); a.p.y = y; if (c.D.cav && CAVERNA.em) CAVERNA.seguraCorpo(a.p, .95); const dx = a.p.x - a.cx, dz = a.p.z - a.cz, d = Math.hypot(dx, dz), R = c.D.area.raio - (a.d.longo ? 3.2 : 2.6); if (d > R) { a.p.x = a.cx + dx / d * R; a.p.z = a.cz + dz / d * R; } return Math.hypot(a.p.x - px, a.p.z - pz) > vel * dt * .5; }
 // salto curto para longe do jogador, sem dar as costas; lado desvia para o flanco (-1 ou 1)
 function* recua(c, dist = 3.4, tempo = .42, lado = 0) { const a = c.a, g0 = Math.atan2(-c.v.z, -c.v.x), R = c.D.area.raio - 3.4; let g = g0 + lado * 1.35, melhor = 1e9; for (const s of [0, .5, -.5, 1, -1, 1.5, -1.5]) { const q = g0 + lado * 1.35 + s, e = Math.max(0, Math.hypot(a.p.x + Math.cos(q) * dist - a.cx, a.p.z + Math.sin(q) * dist - a.cz) - R) * 2 + Math.abs(s); if (e < melhor) { melhor = e; g = q; } }
   c.esp = null; c.bote = false; const x = Math.cos(g), z = Math.sin(g); poeiraEm(a.p.x, a.p.z, 5); yield* dura(tempo, (u, dt) => { anda(c, dt, x, z, dist / tempo, 0); a.vel = 5.5; c.alto = Math.sin(u * Math.PI) * .38; encara(c, dt, 9); }); c.alto = 0; }
@@ -113,7 +121,7 @@ function* aberta(c, tempo, firme = false) { const a = c.a; a.vel = 0; c.esp = nu
 // a boca alcança o jogador? Devolve false ou o que houve: 'acertou', 'aparou', 'quebrou', 'perfeita', 'esquivou' ou 'nada'
 function acerta(c, dano, alc = .95, empurrao = 3) { const a = c.a, P = J.pos, x = a.p.x - Math.sin(a.dir) * .55 * c.D.escala, z = a.p.z - Math.cos(a.dir) * .55 * c.D.escala; if (J.preso || J.morto || Math.hypot(P.x - x, P.z - z) > alc || Math.abs(P.y - a.p.y) > 1.25) return false; const q = recebeGolpe(dano, a.p); if (q === 'nada' || q === 'esquivou') return q; const l = c.v.d || 1, k = q === 'acertou' ? 1 : q === 'perfeita' ? 0 : .45; J.vx += c.v.x / l * empurrao * k; J.vz += c.v.z / l * empurrao * k; return q; }
 function poeiraEm(x, z, n, f = 1) { const y = altura(x, z), r = Math.random; for (let i = 0; i < (J.grafico === 'Leve' ? n * .6 : n); i++) { const g = r() * 6.283, v = (.6 + r() * 1.3) * f; PARTIC.solta(x + Math.cos(g) * .2, y + .06, z + Math.sin(g) * .2, Math.cos(g) * v, .4 + r() * .7 * f, Math.sin(g) * v, [.40, .33, .23], .30, .12, .5 + r() * .4, .6 + r() * .5, .3); } }
-function* comemora(c) { const a = c.a; if (a.d.longo) { a.vel = 0; yield* dura(.8, () => { c.esp = null; }); SOM.rugidoUrso(2.2); yield* dura(3.4, u => { c.esp = 'erguido'; c.f = u; a.alto = suave(.1, .26, u) * (1 - suave(.75, .95, u)); }); c.esp = null; a.alto = 0; return; } yield* recua(c, 2.2, .5); a.vel = 0; SOM.uivo(); yield* dura(2.2, u => { c.esp = 'uivo'; c.f = u; }); c.esp = null; }
+function* comemora(c) { const a = c.a; if (a.d.bipede) { a.vel = 0; a.m.o && (c.esp = null); yield* dura(.8, () => {}); SOM.rugidoTroll(2.2); yield* dura(2.8, u => { c.esp = 'erguido'; c.f = u; }); c.esp = null; return; } if (a.d.longo) { a.vel = 0; yield* dura(.8, () => { c.esp = null; }); SOM.rugidoUrso(2.2); yield* dura(3.4, u => { c.esp = 'erguido'; c.f = u; a.alto = suave(.1, .26, u) * (1 - suave(.75, .95, u)); }); c.esp = null; a.alto = 0; return; } yield* recua(c, 2.2, .5); a.vel = 0; SOM.uivo(); yield* dura(2.2, u => { c.esp = 'uivo'; c.f = u; }); c.esp = null; }
 
 /* ---------- peças do urso: bicho pesado, vira devagar e anda para onde está virado ---------- */
 // vira para (x, z), relativo a ele, e caminha; devolve true se bateu em algo
@@ -126,11 +134,11 @@ function pesaChefe(c, dt) { const a = c.a, v = Math.max(0, 1 - c.v.d / 24); if (
 
 /* ============================== ROTEIROS ============================== */
 const GOLPES_CHEFE = {
-  /* Lobo Alfa: cerca, avisa, ataca e fica aberto por um instante. Abaixo de metade da vida uiva e acelera.
+  /* Lobo Alfa: cerca, avisa, ataca e fica aberto por um instante. Abaixo de 60% da vida (fase2) uiva e acelera.
      Emenda de um a três ataques por rodada; só o último o deixa ofegante. Contra-ataque: nessa pausa, ou quando erra o salto
      especial ou bate numa pedra. */
   *lobo(c) {
-    const a = c.a, D = c.D, E = D.especial, rapido = () => c.fase > 1 ? 1.22 : 1; let ultimo = '', falta = 0;
+    const a = c.a, D = c.D, E = D.especial, rapido = () => D.ritmo[c.fase > 1 ? 1 : 0]; let ultimo = '', falta = 0;
     const arma = () => J.golpe >= 0 ? DADOS.itens[J.clipeId]?.tipo : null;
     function* uiva(t) { a.vel = 0; SOM.uivo(c.fase > 1); yield* dura(t, (u, dt) => { encara(c, dt, 5); c.esp = 'uivo'; c.f = u; }); c.esp = null; }
     // agacha e mira. Devolve quando está pronto para sair
@@ -150,14 +158,14 @@ const GOLPES_CHEFE = {
 
     if (c.herda) c.herda = false; else yield* uiva(1.9); // herda: no online, o chefe só trocou de alvo
     for (;;) {
-      if (c.fase === 1 && a.vida < a.d.vida * .5) { c.fase = 2; c.levou = 0; yield* recua(c, 5, .55); UI.faixa(D.nome, 'O Alfa ficou furioso', 2200); yield* uiva(1.5); }
-      const pede = c.forca; if (!pede) { if (falta > 0) yield* cerca(sorteia(.45, .9)); else { yield* cerca(sorteia(3.2, 4.6) / (c.fase > 1 ? 1.3 : 1)); falta = Math.random() < .65 ? 2 : c.fase > 1 ? 3 : 1; } if (c.fase === 1 && a.vida < a.d.vida * .5) continue; }
+      if (c.fase === 1 && a.vida < a.d.vida * D.fase2) { c.fase = 2; c.levou = 0; yield* recua(c, 5, .55); UI.faixa(D.nome, 'O Alfa ficou furioso', 2200); yield* uiva(1.5); }
+      const pede = c.forca; if (!pede) { if (falta > 0) yield* cerca(sorteia(.45, .9)); else { yield* cerca(sorteia(1.9, 3) / (c.fase > 1 ? 1.5 : 1)); falta = Math.random() < .55 ? 2 : 3; } if (c.fase === 1 && a.vida < a.d.vida * D.fase2) continue; }
       const d = c.v.d;
       if (c.forca || c.tEsp <= 0 && d > 2.6 && d < 9.5 && CHEFOES.podePrender()) { c.forca = false; falta = 0; ultimo = 'especial'; yield* especial(); continue; }
       falta--; const pausa = falta > 0 ? .22 : 0; // no meio da rodada quase não para
       const q = Math.random(); let golpe = d > 7.4 ? 'investida' : q < .42 ? 'mordida' : q < .74 ? 'dupla' : 'investida'; if (golpe === ultimo && golpe !== 'mordida') golpe = ultimo === 'dupla' ? 'mordida' : 'dupla'; ultimo = golpe;
-      if (golpe === 'mordida') { yield* avisa(.58 / rapido()); const p = yield* bote(10, D.dano); if (p === 'perfeita') yield* atordoa(); else yield* aberta(c, pausa || (p ? .7 : 1.2 / rapido())); }
-      else if (golpe === 'dupla') { yield* avisa(.58 / rapido()); const p = yield* bote(9.5, D.dano); if (p === 'perfeita') yield* atordoa(); else { yield* avisa(p ? .5 : .34 / rapido()); const p2 = yield* bote(10, D.dano); if (p2 === 'perfeita') yield* atordoa(); else yield* aberta(c, pausa || (p2 ? .8 : 1.45 / rapido())); } }
+      if (golpe === 'mordida') { yield* avisa(.58 / rapido()); const p = yield* bote(10, D.dano); if (p === 'perfeita') yield* atordoa(); else yield* aberta(c, pausa || (p ? .55 : 1.05 / rapido())); }
+      else if (golpe === 'dupla') { yield* avisa(.58 / rapido()); const p = yield* bote(9.5, D.dano); if (p === 'perfeita') yield* atordoa(); else { yield* avisa(p ? .5 : .34 / rapido()); const p2 = yield* bote(10, D.dano); if (p2 === 'perfeita') yield* atordoa(); else yield* aberta(c, pausa || (p2 ? .6 : 1.2 / rapido())); } }
       else yield* investida(pausa);
       yield* recua(c, sorteia(3.2, 4.6), .46);
     }
@@ -166,7 +174,7 @@ const GOLPES_CHEFE = {
     function* investida(pausa) { if (c.v.d < 6) yield* recua(c, 4.6, .5); SOM.rosnado(1.1); const vel = 12.5 * (c.fase > 1 ? 1.1 : 1); yield* dura(.85 / rapido(), (u, dt) => { a.vel = 0; if (u < .8) encara(c, dt, 8); c.esp = 'preparo'; c.f = u; linhaNoChao(c, Math.min(13, c.v.d + 5), u, .8); });
       const x = -Math.sin(a.dir), z = -Math.cos(a.dir); let pegou = false, bateu = false; const L = Math.min(13, c.v.d + 5); c.esp = null; for (let s = 0; s < L && !bateu;) { const dt = yield; s += vel * dt; c.bote = c.v.d < 3.5; linhaNoChao(c, Math.max(0, L - s), 1, .5); bateu = anda(c, dt, x, z, vel, 0); if (Math.random() < dt * 20) poeiraEm(a.p.x, a.p.z, 2); if (!pegou) pegou = acerta(c, D.dano, .92, 7); if (pegou === 'perfeita') { CHEFOES.linha.visible = false; c.bote = false; yield* atordoa(); return; } }
       CHEFOES.linha.visible = false; c.bote = false; if (bateu) { const pedra = c.arena.pedras.some(p => Math.hypot(p.x - a.p.x, p.z - a.p.z) < p.r + 1.9); if (pedra) { SOM.queda(.7); J.tremor = Math.max(J.tremor, .8); poeiraEm(a.p.x + x * .6, a.p.z + z * .6, 9, 1.4); UI.aviso(`${D.nome} bateu na pedra!`); yield* aberta(c, 2.2, true); return; } }
-      yield* aberta(c, pausa || 1.35 / rapido()); }
+      yield* aberta(c, pausa || 1.15 / rapido()); }
 
     // GOLPE ESPECIAL: agacha, olhos acesos e linha no chão; salta onde o jogador está; se pegar, derruba e prende
     function* especial() {
@@ -174,7 +182,7 @@ const GOLPES_CHEFE = {
       yield* dura(E.aviso, (u, dt) => { a.vel = 0; if (u < .86) { encara(c, dt, 10); alvo.L = lim(c.v.d + .5, 2.5, 9.5); } c.esp = 'preparo'; c.f = u; CHEFOES.olhar(c, suave(0, .45, u)); linhaNoChao(c, alvo.L, u, 1); });
       alvo.x = -Math.sin(a.dir); alvo.z = -Math.cos(a.dir); const T1 = lim(alvo.L / 17, .30, .52); let pegou = false; SOM.salto(); poeiraEm(a.p.x, a.p.z, 7, 1.3);
       for (let u = 0; u < T1 && !pegou;) { const dt = yield; u += dt; const f = Math.min(1, u / T1); anda(c, dt, alvo.x, alvo.z, alvo.L / T1, 0); c.alto = Math.sin(f * Math.PI) * .95; c.esp = 'salto'; c.f = f; CHEFOES.linha.visible = false; if (f > .25 && CHEFOES.podePrender() && Math.hypot(J.pos.x - a.p.x, J.pos.z - a.p.z) < 1.02) pegou = true; }
-      if (!pegou) { c.alto = 0; CHEFOES.olhar(c, 0); poeiraEm(a.p.x, a.p.z, 7, 1.2); SOM.pousa('terra', 1); yield* dura(.22, (u, dt) => anda(c, dt, alvo.x, alvo.z, 5 * (1 - u), 0)); yield* aberta(c, 1.7 / rapido()); return; }
+      if (!pegou) { c.alto = 0; CHEFOES.olhar(c, 0); poeiraEm(a.p.x, a.p.z, 7, 1.2); SOM.pousa('terra', 1); yield* dura(.22, (u, dt) => anda(c, dt, alvo.x, alvo.z, 5 * (1 - u), 0)); yield* aberta(c, 1.45 / rapido()); return; }
       yield* captura(); }
 
     function* captura() {
@@ -226,12 +234,12 @@ const GOLPES_CHEFE = {
       if (!furia() && a.vida < a.d.vida * D.furia.vida) { c.fase = 2; UI.faixa(D.nome, 'O urso perdeu a paciência', 2200); yield* ruge(2.1, true); c.tEsp = Math.min(c.tEsp, 1.5); }
       if (noChao()) { yield* espreita(.3, 4.4); continue; }
       const d = c.v.d; if (c.forca || c.tEsp <= 0 && d < E.raio * .85) { const q = yield* esmaga(); if (q === 'derrubou') { yield* ofega(.7); yield* ruge(1.7); } else yield* ofega(E.aberto / ritmo()); continue; }
-      if (d > 3.3 || deFrente(c) < .55 && d > 2.4) { let u = 0, preso = 0; while (u < 1.2 && (c.v.d > 3.1 || deFrente(c) < .6)) { const dt = yield; u += dt; const D1 = c.v.d; if (marcha(c, dt, c.v.x, c.v.z, D1 > 9 ? 7 : D1 > 5.5 ? 3.3 : 2.1 * ritmo(), D1 > 5.5 ? 2.2 : 3) && (preso += dt) > .4) { yield* espreita(.8); break; } } if (c.v.d < 6 && c.v.d > 4 && Math.random() < .3) yield* espreita(sorteia(.5, 1)); continue; }
+      if (d > 3.3 || deFrente(c) < .55 && d > 2.4) { let u = 0, preso = 0; while (u < 1.2 && (c.v.d > 3.1 || deFrente(c) < .6)) { const dt = yield; u += dt; const D1 = c.v.d; if (marcha(c, dt, c.v.x, c.v.z, D1 > 8 ? 7.4 : D1 > 5 ? 4.6 : 2.9 * ritmo(), D1 > 5.5 ? 2.5 : 3.4) && (preso += dt) > .4) { yield* espreita(.8); break; } } if (c.v.d < 6 && c.v.d > 4 && Math.random() < .3) yield* espreita(sorteia(.5, 1)); continue; }
       if (deFrente(c) < .55) { let u = 0; while (u < .8 && deFrente(c) < .8) { const dt = yield; u += dt; a.vel = .5; encara(c, dt, 3.2); } }
       // sequência: patadas alternadas; às vezes fecha com a mordida, ou começa por ela
-      let q = false; if (!mordeu && Math.random() < .42) { mordeu = true; q = yield* mordida(); } else { mordeu = false; const n = 1 + (Math.random() < .7) + (Math.random() < (furia() ? .55 : .2)); for (let i = 0; i < n; i++) { q = yield* patada(i > 0); if (q === 'perfeita' || noChao() || c.v.d > 3.6 || deFrente(c) < .2) break; } if (q !== 'perfeita' && furia() && c.v.d < 3.4 && Math.random() < .35) { mordeu = true; q = yield* mordida(); } }
+      let q = false; if (!mordeu && Math.random() < .46) { mordeu = true; q = yield* mordida(); } else { mordeu = false; const n = 1 + (Math.random() < .85) + (Math.random() < (furia() ? .75 : .4)); for (let i = 0; i < n; i++) { q = yield* patada(i > 0); if (q === 'perfeita' || noChao() || c.v.d > 3.6 || deFrente(c) < .2) break; } if (q !== 'perfeita' && furia() && c.v.d < 3.6 && Math.random() < .5) { mordeu = true; q = yield* mordida(); } }
       if (q === 'perfeita') { yield* atordoa(); continue; }
-      yield* ofega(sorteia(.60, .85) / ritmo()); if (Math.random() < .35) yield* espreita(sorteia(.4, .9)); } }
+      yield* ofega(sorteia(.56, .78) / ritmo()); if (Math.random() < .22) yield* espreita(sorteia(.3, .7)); } }
 };
 
 /* ============================== EFEITOS ============================== */
