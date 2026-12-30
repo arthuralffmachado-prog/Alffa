@@ -14,7 +14,7 @@ function poenteRelevo(x, z, h) { // ondas compridas e baixas: vê-se longe
   const d = Math.max(0, Math.abs(z - PONTE.z) - 10) + Math.max(0, Math.abs(x - PONTE.x) - 40); return d < 26 ? lerp(POENTE_BEIRA, y, suave(3, 26, d)) : y; }
 
 /* ---------- o campo ---------- */
-const poenteCampo = (x, z) => suave(6, 16, borda(x, z) + (ruido(x / 13 + 2, z / 13 + 60) - .5) * 14) * Math.max(suave(-346, -366, x + (ruido(x / 11, z / 11 + 8) - .5) * 14), suave(-196, -214, z) * suave(-208, -232, x)) * (1 - poenteBosque(x, z)) * (CANION.dentro(x, z) > -1.5 ? 0 : 1);
+const poenteCampo = (x, z) => suave(6, 16, borda(x, z) + (ruido(x / 13 + 2, z / 13 + 60) - .5) * 14) * Math.max(suave(-346, -366, x + (ruido(x / 11, z / 11 + 8) - .5) * 14), suave(-196, -214, z) * suave(-208, -232, x)) * (1 - poenteBosque(x, z)) * (1 - naSudoeste(x, z)) * (CANION.dentro(x, z) > -1.5 ? 0 : 1);
 const POENTE_CAMPOS = [
   [-428, -8, 34, 20, .1, 1.05, { margarida: .5, botao: .4, papoula: .1 }], [-400, -78, 26, 30, .3, 1.35, { milefolio: .6, cardo: .25, margarida: .15 }], [-440, -140, 27, 24, 0, 1.2, { campanula: .6, milefolio: .4 }],
   [-444, -248, 24, 28, .2, 1.3, { botao: .5, margarida: .35, milefolio: .15 }], [-372, -316, 32, 24, -.4, 1.1, { papoula: .35, margarida: .45, botao: .2 }], [-312, -330, 27, 24, .5, 1.25, { campanula: .5, cardo: .3, milefolio: .2 }],

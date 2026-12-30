@@ -6,5 +6,5 @@ import { GLTFLoader } from '../lib/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../lib/libs/meshopt_decoder.module.js';
 window.THREE = { ...T3, BGU, SKU, GLTFLoader, MeshoptDecoder };
 // baixados ao mesmo tempo, executados na ordem da lista
-const nomes = ['dados', 'ciclo', 'imagem', 'leveza', 'recursos', 'base', 'terreno', 'regioes', 'regioes/norte', 'regioes/leste', 'regioes/sul', 'regioes/oeste', 'regioes/nordeste', 'regioes/planalto', 'regioes/poente', 'natureza', 'agua', 'construcoes', 'itens', 'herois', 'animais', 'som', 'luz', 'chefoes', 'troll', 'aves', 'fauna', 'jogo', 'npc', 'mouse', 'mapa', 'cavernas', 'cavalo', 'ui', 'rede', 'online'];
+const nomes = ['dados', 'ciclo', 'imagem', 'leveza', 'recursos', 'base', 'terreno', 'regioes', 'regioes/norte', 'regioes/leste', 'regioes/sul', 'regioes/oeste', 'regioes/nordeste', 'regioes/planalto', 'regioes/poente', 'regioes/sudoeste', 'natureza', 'agua', 'construcoes', 'itens', 'herois', 'animais', 'som', 'luz', 'chefoes', 'troll', 'aves', 'fauna', 'jogo', 'npc', 'mouse', 'mapa', 'cavernas', 'cavalo', 'ursos', 'ui', 'rede', 'online'];
 for (const n of nomes) { const s = document.createElement('script'); s.async = false; s.src = `js/${n}.js`; s.onerror = () => window.avisoInicio?.(`O arquivo ${n}.js não chegou.`); document.body.append(s); }
