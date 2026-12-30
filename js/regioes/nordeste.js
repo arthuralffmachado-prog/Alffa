@@ -18,7 +18,7 @@ const NORDESTE_CARVALHOS = [[337, -377, 21, 2, 1.1], // o ancião
 
 /* ---------- o campo ---------- */
 // manchas de cor por cima do campo geral, que acompanha o pé da serra e se desfaz em mata nas duas passagens
-const nordesteCampo = (x, z) => suave(9, 19, borda(x, z) + (ruido(x / 13 + 2, z / 13 + 60) - .5) * 16) * suave(140, 166, x + (ruido(x / 11, z / 11 + 8) - .5) * 16) * suave(-166, -194, z + (ruido(x / 12 + 5, z / 12) - .5) * 18);
+const nordesteCampo = (x, z) => (1 - naQueimada(x, z)) * suave(9, 19, borda(x, z) + (ruido(x / 13 + 2, z / 13 + 60) - .5) * 16) * suave(140, 166, x + (ruido(x / 11, z / 11 + 8) - .5) * 16) * suave(-166, -194, z + (ruido(x / 12 + 5, z / 12) - .5) * 18);
 const NORDESTE_CAMPOS = [
   [300, -274, 34, 19, .5, 1.05, { papoula: .5, margarida: .35, botao: .15 }], [212, -354, 25, 17, -.4, 1.2, { campanula: .75, milefolio: .25 }], [364, -334, 38, 22, .7, 1.0, { botao: .68, margarida: .32 }],
   [254, -404, 35, 16, .1, 1.1, { margarida: .75, milefolio: .25 }], [392, -276, 21, 26, 0, 1.45, { cardo: .45, campanula: .45, milefolio: .1 }], [236, -290, 24, 15, .3, 1.0, { botao: .5, margarida: .4, papoula: .1 }],

@@ -8,7 +8,8 @@ FAUNA.ursos = [ // [x, z, cor]: cor = posição em BICHO.PELO.urso (1 em diante)
   [-112, -244, 1], [236, -84, 4], [236, 150, 6], [120, 214, 2], [-300, -40, 5], [-262, 226, 3], [316, -404, 7],      // regiões em volta
   [-190, 436, 1], [120, 528, 7], [246, 400, 4],                                                                      // Planalto
   [562, 440, 3], [320, 640, 1], [540, 190, 5],                                                                       // Lago Sem Fim
-  [-84, -122, 2] ].filter(u => u[2]);                                                                                // região central, longe do Passo dos Pinheiros
+  [-84, -122, 2],
+  [540, -350, 2], [150, 838, 7] ].filter(u => u[2]);                                                                                // região central, longe do Passo dos Pinheiros
 // arbustos a mais, para cada urso ter fruta perto de casa
 for (const [x, z] of FAUNA.ursos) for (let k = 0; k < 3; k++) { const g = hash(x | 0, k + 5) * 6.28, R = 16 + hash(z | 0, k + 9) * 26; REGIOES.por.sudoeste.frutas.push([Math.round(x + Math.cos(g) * R), Math.round(z + Math.sin(g) * R)]); }
 { const f = FAUNA.rebanhos; FAUNA.rebanhos = function () { return f.call(this).concat(this.ursos.map(([x, z, c], k) => ['urso', x, z, 1, 13000 + k * 10 + c])); }; }

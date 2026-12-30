@@ -65,10 +65,14 @@ CICLO.pinta = function (h) { let i = 1; while (FASES[i].h < h) i++; const a = FA
   u.set(V.luz.map((v, j) => [2.6, 1.95, 1.35][j] * (.7 * v / [5.4, 3.2141, 1.5523][j] + .3 * cl[j])).concat(0), 36);
   u.set([...cl, this.noite], 40); u.set([...V.ar, 1], 48); };
 
+/* ---------- o ar de cada lugar: névoa rasteira e esverdeada no Brejo dos Afogados, um véu de cinza na Mata Queimada ---------- */
+CICLO.lugar = function (V) { const c = CAVERNA.em ? 1e9 : 0, p = J.pos, b = c ? 0 : naBrejo(p.x, p.z) * suave(22, 9, p.y), q = c ? 0 : naQueimada(p.x, p.z), k = this.lug ||= { b, q }; if (Math.abs(k.b - b) + Math.abs(k.q - q) > .6 && this.forca) { k.b = b; k.q = q; } k.b += (b - k.b) * .015; k.q += (q - k.q) * .015; if (k.b + k.q < .004) return; const t = [lerp(1, .90, k.b) * lerp(1, 1.05, k.q), lerp(1, 1.0, k.b) * lerp(1, .985, k.q), lerp(1, .84, k.b) * lerp(1, .93, k.q)];
+  this.u[7] *= 1 + 2.3 * k.b + .3 * k.q; for (let i = 0; i < 3; i++) { V.ar[i] *= t[i]; this.u[48 + i] = V.ar[i]; } V.perto[0] *= lerp(1, .52, k.b) * lerp(1, .8, k.q); this.luzQ *= 1 - .30 * k.b; this.u[35] = k.b * .92; };
+
 /* ---------- todo quadro, chamado por quadroLuz ---------- */
 CICLO.quadro = function () { const s = J.s, D = DADOS.ciclo, dt = lim(J.t - this.t, 0, .1); this.t = J.t; // J.t só anda com o jogo correndo: na pausa o relógio para
   const deDia = s.hora >= D.amanhece && s.hora < D.anoitece, horas = D.anoitece - D.amanhece; s.hora = (s.hora + dt * this.veloz * (deDia ? horas / D.dia : (24 - horas) / D.noite) / 60) % 24;
-  const h = s.hora, pulo = this.forca || Math.abs(h - this.h) > .15; this.h = h; this.pinta(h); const V = CICLO_V, S = J.camSub;
+  const h = s.hora, pulo = this.forca || Math.abs(h - this.h) > .15; this.h = h; this.pinta(h); const V = CICLO_V, S = J.camSub; this.lugar(V);
   sol.color.setRGB(...V.luz.map(v => v / (this.luzQ || 1))); sol.intensity = this.luzQ; LUZ.hemi.color.setRGB(...V.ceu); LUZ.hemi.groundColor.setRGB(...V.chao); LUZ.hemi.intensity = V.hemi[0]; rend.toneMappingExposure = (1 + .5 * this.noite) * J.brilho; // de noite a vista se acostuma
   if (S) { const k = lerp(.13, 1, Math.min(1, this.claro)); cena.fog.color.set('#1c4f5a').multiplyScalar(k); cena.background?.copy(cena.fog.color); this.u.set(cena.fog.color.toArray(), 48); } else { cena.fog.color.setRGB(...V.ar); cena.fog.near = V.perto[0]; }
   // a luz muda de direção em passinhos, e só junto com um mapa de sombra novo

@@ -15,6 +15,7 @@ const FAUNA = {
     [-24, 511, 'macho'],   // Planalto: brejo da Lagoa Alta
     [-30, 402, 'casal'],   // Planalto: margem do Poço da Beira
     [382, 480, 'casal'], [500, 236, 'macho'], // Sudeste: beira do Lago Sem Fim
+    [100, 716, 'casal'], [-196, 716, 'macho'], // Brejo dos Afogados
   ],
   perus: [
     [-195, 11, 6],         // Oeste: orla do campo grande
@@ -28,7 +29,7 @@ const FAUNA = {
   ],
   // raposas: [x, z, quantas], 1 ou 2. Beira de mata perto de gansos, perus ou corvos, longe da toca dos lobos
   raposas: [
-    [-205, 40, 1], [-290, 150, 2], [208, 40, 2], [300, 92, 1], [60, 268, 1], [-24, -236, 2], [262, -300, 1], [340, -196, 2], [140, 448, 2], [-70, 452, 1], [44, 30, 1], [-404, 60, 1], [396, 268, 1], [470, 590, 2]
+    [-205, 40, 1], [-290, 150, 2], [208, 40, 2], [300, 92, 1], [60, 268, 1], [-24, -236, 2], [262, -300, 1], [340, -196, 2], [140, 448, 2], [-70, 452, 1], [44, 30, 1], [-404, 60, 1], [396, 268, 1], [470, 590, 2], [600, -200, 1], [440, 0, 2]
   ],
   // cavalos: [x, z, quantos, sorteio], de 1 a 6, em campo aberto. A cor e o porte de cada um vêm do número dele; o quarto valor, se houver, troca as cores do bando
   cavalos: [
