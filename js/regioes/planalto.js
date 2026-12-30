@@ -12,7 +12,7 @@ function planaltoRelevo(x, z, h) {
   { const d = Math.hypot(x + 96, z - 455); if (d < 32) y = lerp(43.15, y, suave(7.5, 31, d)); } // cabeça do aqueduto: um morro da altura da calha
   { const { x: X, z: Z, y: Y } = PLANALTO.templo, d = Math.hypot(x - X, z - Z); if (d < 40) y = lerp(Y, y, suave(24, 39, d)); } // terraço do templo
   { const { x: X, z: Z, y: Y } = PLANALTO.teatro, dx = x - X, dz = z - Z, r = Math.hypot(dx, dz); if (r < 44) y = lerp(Y + 8.2 * lim((r - 8.6) / 16.4, 0, 1) * suave(-.3, .3, dx / (r || 1)), y, suave(27, 44, r)); } // a concha do teatro
-  return y; }
+  return BOREAL.relevo(x, z, y); }
 
 /* ---------- materiais ---------- */
 // cantaria: blocos grandes talhados; a textura foi feita da pedra que as outras construções já usam
@@ -167,6 +167,7 @@ REGIOES.define('planalto', { nome: 'Planalto do Sul', relevo: planaltoRelevo,
   trilhas: [
     { pontos: [[122, 257], [128, 268], ...RAMPAS[0].map(p => [p[0], p[1]]), [168, 412], [152, 421], [132, 427], [112, 424], [96, 420], [78, 420], [56, 414], [34, 412], [16, 414], [2, 418], [-13, 421], [-28, 424], [-48, 424], [-72, 424], [-96, 428], [-114, 440], [-128, 452], [-142, 446], [-156, 420], [-166, 400.5], [-176, 397], ...RAMPAS[1].slice().reverse().map(p => [p[0], p[1]]), [-141, 264]] }, // de garganta a garganta
     { pontos: [[78, 420], [78, 430], [78, 440]] },
+    { pontos: [[180, 404], [190, 407], [197, 411], [198, 418], [198, 428]] }, // para o Salão Boreal
     { pontos: [[180, 404], [200, 390], [216, 372], [224, 352], [225, 340]] },
     { pontos: [[-28, 424], [-34, 408], [-32, 388], [-25, 366]] },
     { pontos: [[34, 412], [36, 430], [34, 448], [32, 470], [34, 492], [26, 512], [6, 520], [6, 542], [2, 556]] },
@@ -180,14 +181,15 @@ REGIOES.define('planalto', { nome: 'Planalto do Sul', relevo: planaltoRelevo,
   // a mata domina: só duas clareiras pequenas com flores
   campos: [{ x: 128, z: 470, rx: 15, rz: 12, giro: .5, capim: 1.3, denso: 1, flores: { milefolio: .4, campanula: .35, margarida: .25 } }, { x: -216, z: 424, rx: 17, rz: 12, giro: -.4, capim: 1.35, denso: 1, flores: { cardo: .3, campanula: .45, botao: .25 } }],
   flores: [[-24, 371, 6, .6, { campanula: .6, margarida: .4 }], [66, 418, 5, .5, { margarida: .7, botao: .3 }], [88, 440, 6, .5, { milefolio: .6, margarida: .4 }], [66, 462, 5, .5, { botao: .7, cardo: .3 }], [-116, 462, 6, .6, { campanula: .7, milefolio: .3 }], [-140, 470, 5, .6, { margarida: .6, campanula: .4 }], [-2, 408, 5, .6, { campanula: 1 }], [-44, 520, 7, .6, { milefolio: .5, botao: .5 }], [2, 530, 6, .6, { margarida: .6, campanula: .4 }], [222, 338, 5, .5, { papoula: .25, margarida: .75 }], [-36, 452, 6, .55, { cardo: .4, milefolio: .6 }], [178, 398, 5, .5, { margarida: .6, cardo: .4 }], [-180, 392, 5, .5, { campanula: .6, botao: .4 }]].map(([x, z, r, denso, flores]) => ({ x, z, r, denso, flores })),
-  clareiras: [{ x: -22, z: 350, r: 11 }, { x: TEM.x, z: TEM.z, r: 22 }, ...Array.from({ length: 17 }, (_, k) => ({ x: PLANALTO.aq.x0 + (k - .5) * PLANALTO.aq.vao, z: PLANALTO.aq.z, r: 5.2 })), { x: -30, z: 461, r: 9 }, { x: TEA.x, z: TEA.z, r: 17 }, { x: TEA.x + 12, z: TEA.z, r: 16 }, { x: TEA.x - 14, z: TEA.z, r: 10 }, { x: 150, z: 422, r: 7 }, { x: -172, z: 400, r: 7 }, { x: -99, z: 455, r: 5 }],
-  terras: [{ x: CID.x, z: CID.z - 6, r: 9 }, { x: CID.x + 12, z: CID.z + 11, r: 6 }, { x: TEM.x, z: TEM.z - 19, r: 5 }, { x: TEA.x, z: TEA.z, r: 8 }, { x: -23, z: 361, r: 5 }],
+  clareiras: [{ x: -22, z: 350, r: 11 }, { x: TEM.x, z: TEM.z, r: 22 }, ...Array.from({ length: 17 }, (_, k) => ({ x: PLANALTO.aq.x0 + (k - .5) * PLANALTO.aq.vao, z: PLANALTO.aq.z, r: 5.2 })), { x: -30, z: 461, r: 9 }, { x: TEA.x, z: TEA.z, r: 17 }, { x: TEA.x + 12, z: TEA.z, r: 16 }, { x: TEA.x - 14, z: TEA.z, r: 10 }, { x: 150, z: 422, r: 7 }, { x: -172, z: 400, r: 7 }, { x: -99, z: 455, r: 5 }, { x: 198, z: 407, r: 9 }, { x: 186, z: 402, r: 6 }, { x: 198, z: 444, r: 34 }],
+  terras: [{ x: CID.x, z: CID.z - 6, r: 9 }, { x: CID.x + 12, z: CID.z + 11, r: 6 }, { x: BOREAL.x, z: BOREAL.z, r: 23 }, { x: TEM.x, z: TEM.z - 19, r: 5 }, { x: TEA.x, z: TEA.z, r: 8 }, { x: -23, z: 361, r: 5 }],
   mata: 1, carvalhos: [[62, 459, 15, 1, 2.1]],
-  pedras: [[-10, 486, 1.2], [-26, 484, 1], [-12, 472, .9], [-25, 471, 1.3], [-24, 459, .7], [-10, 440, .6], [-2, 410, .8], [-50, 536, 1.1], [2, 536, .9], [-8, 545, .6], [120, 440, 1.4], [122, 441.4, .5], [40, 540, 1.6], [-70, 470, 1.5], [-68, 471.6, .6], [-150, 505, 1.3], [-230, 380, 1.5], [-228, 381.5, .5], [240, 390, 1.3], [250, 270, 1.4], [205, 460, 1.5], [206.6, 461, .5], [-220, 320, 1.2]],
+  pedras: [[-10, 486, 1.2], [-26, 484, 1], [-12, 472, .9], [-25, 471, 1.3], [-24, 459, .7], [-10, 440, .6], [-2, 410, .8], [-50, 536, 1.1], [2, 536, .9], [-8, 545, .6], [120, 440, 1.4], [122, 441.4, .5], [40, 540, 1.6], [-70, 470, 1.5], [-68, 471.6, .6], [-150, 505, 1.3], [-230, 380, 1.5], [-228, 381.5, .5], [240, 390, 1.3], [250, 270, 1.4], [-220, 320, 1.2]],
   frutas: [[60, 408], [120, 456], [-52, 432], [-92, 510], [-206, 412], [206, 400], [238, 280], [140, 506], [-236, 340], [24, 546]],
-  rebanhos: [['cervo', 128, 470, 5], ['cervo', -214, 422, 4], ['cervo', 226, 400, 3], ['lobo', 190, 480, 4], ['lobo', -200, 500, 4]],
+  rebanhos: [['cervo', 128, 470, 5], ['cervo', -214, 422, 4], ['cervo', 236, 392, 3], ['lobo', 146, 500, 4], ['lobo', -200, 500, 4]],
   bandos: [['ganso', -14, 530, 6], ['corvo', 88, 446, 6], ['corvo', -128, 470, 5]],
   construcoes: [{ x: 78, z: 428, faz: cidNorte }, { x: 52, z: 452, faz: cidOeste }, { x: 104, z: 452, faz: cidLeste }, { x: 78, z: 476, faz: cidSul }, { x: 90, z: 463, faz: cidMenagem }, { x: 72, z: 454, faz: cidPatio },
     { x: TEM.x, z: TEM.z, faz: temPodio }, { x: TEM.x, z: TEM.z - 8, faz: K => temColunata(K, false) }, { x: TEM.x, z: TEM.z + 8, faz: K => temColunata(K, true) }, { x: TEM.x, z: TEM.z + 2, faz: temCela },
     { x: -73, z: 455, faz: K => aqTrecho(K, 0, 3) }, { x: -43, z: 455, faz: K => aqTrecho(K, 4, 7) }, { x: -4, z: 455, faz: K => aqTrecho(K, 8, 11) }, { x: 30, z: 455, faz: K => aqTrecho(K, 12, 15) }, { x: -30, z: 458, faz: aqRombo },
-    { x: 242, z: 313, faz: K => teaDegraus(K, false) }, { x: 242, z: 331, faz: K => teaDegraus(K, true) }, { x: 215, z: 322, faz: teaCena }, { x: -23, z: 361.5, faz: plBeiral }, { x: 150, z: 420, faz: plMarcos }, { x: -172, z: 400, faz: plArco }] });
+    { x: 242, z: 313, faz: K => teaDegraus(K, false) }, { x: 242, z: 331, faz: K => teaDegraus(K, true) }, { x: 215, z: 322, faz: teaCena }, { x: -23, z: 361.5, faz: plBeiral }, { x: 150, z: 420, faz: plMarcos }, { x: -172, z: 400, faz: plArco },
+    { x: 198, z: 414, faz: borPortal }, { x: 198, z: 474, faz: borFundo }, { x: 198, z: 444, faz: borDentro }, { x: 198, z: 447, faz: borBastioes }, ...[[1, 3], [4, 5], [6, 7], [9, 10], [11, 12], [13, 15]].map(([a, b]) => ({ x: 198 + 29 * Math.sin((a + b) / 16 * 3.1416), z: 444 - 29 * Math.cos((a + b) / 16 * 3.1416), faz: K => borMuro(K, a, b) }))] });

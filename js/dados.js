@@ -64,13 +64,18 @@ const DADOS = {
     ganso: { nome: 'Ganso', peso: 5, vida: 45, andar: .42, correr: 1.9, xp: 12, carne: 1, raio: .40, altura: .58, resist: {}, ave: true },
     // Alce: calmo de longe. aviso: metros em que ele avisa e, se o jogador insistir, investe. dano: galhada do macho; coice: mãos da fêmea e do macho novo.
     // vau: água (m) em que ainda entra; vira: rapidez para virar. sexos: o que muda na fêmea, no macho novo e no filhote (o filhote só foge)
-    alce:  { nome: 'Alce', peso: 520, vida: 320, andar: 1.25, correr: 7.5, xp: 80, carne: 5, raio: 1.0, altura: 1.75, longo: .92, grosso: .34, resist: {}, bravo: true,
-             dano: 28, coice: 22, aviso: 9.5, calma: 15, territorio: 48, vau: .95, vira: 3.4,
-             sexos: { femea: { nome: 'Alce fêmea', peso: 380, vida: 270, xp: 70, carne: 4 }, novo: { nome: 'Alce macho novo', peso: 400, vida: 270, xp: 70, carne: 4, dano: 22 }, filhote: { nome: 'Filhote de alce', peso: 90, vida: 90, xp: 15, carne: 1, raio: .55, altura: 1.0, longo: .5, grosso: .2, correr: 7.2, manso: true } } },
+    alce:  { nome: 'Alce', peso: 520, vida: 680, andar: 1.25, correr: 7.5, xp: 120, carne: 5, raio: 1.0, altura: 1.75, longo: .92, grosso: .34, resist: {}, bravo: true,
+             dano: 46, coice: 38, derruba: .6, queda: 1.6, /* chance de o golpe que pega derrubar; segundos no chão */ aviso: 9.5, calma: 15, territorio: 48, vau: .95, vira: 3.4,
+             sexos: { femea: { nome: 'Alce fêmea', peso: 380, xp: 105, carne: 4 }, novo: { nome: 'Alce macho novo', peso: 400, xp: 105, carne: 4, dano: 38 }, filhote: { nome: 'Filhote de alce', peso: 90, vida: 90, xp: 15, carne: 1, raio: .55, altura: 1.0, longo: .5, grosso: .2, correr: 7.2, manso: true } } },
     peru:  { nome: 'Peru-selvagem', peso: 7, vida: 55, andar: .55, correr: 5.6, xp: 14, carne: 1, raio: .42, altura: .66, resist: {}, ave: true },
     // Raposa e cavalo: o comportamento está em fauna.js e cavalo.js (por isso bravo: true). medo: metros em que a raposa foge do jogador; caca: o que ela come
     raposa: { nome: 'Raposa-vermelha', peso: 7, vida: 60, andar: 1.0, correr: 7.8, xp: 22, carne: 1, raio: .32, altura: .40, resist: {}, bravo: true, medo: 21, vira: 9, vau: .22, larg: .14,
-             caca: { ganso: .50, peru: .45, corvo: .28 }, descanso: [150, 280] }, // caca: chance de o bote dar certo; descanso: segundos entre uma caçada e outra (vale para todas)
+             caca: { ganso: .50, peru: .45, corvo: .28, coelho: .50 }, descanso: [120, 230] }, // caca: chance de o bote dar certo; descanso: segundos entre uma caçada e outra (vale para todas)
+    // Lince, coelho e truta: comportamento em bichos.js. paciencia: segundos de perseguição até o lince se virar; bote: metros do salto; dano: de cada arranhão
+    lince: { nome: 'Lince', peso: 24, vida: 140, andar: 1.05, correr: 9.2, xp: 60, carne: 2, raio: .42, altura: .62, resist: {}, bravo: true, medo: 20, vira: 9, vau: .32, larg: .2,
+             dano: 16, paciencia: 2.6, bote: 4.4, caca: { ganso: .62, peru: .58, corvo: .36, coelho: .66 }, descanso: [90, 200] },
+    coelho: { nome: 'Coelho', peso: 2, vida: 22, andar: 1.5, correr: 8.4, xp: 8, carne: 1, raio: .22, altura: .24, resist: {}, bravo: true, medo: 10, vira: 12, vau: .1, larg: .1 },
+    truta: { nome: 'Truta', peso: 1.5, vida: 16, andar: .45, correr: 3.6, xp: 8, carne: 1, raio: .22, altura: .10, resist: {}, bravo: true, peixe: true },
     // coice: dano de um cavalo que revida; vau: água (m) em que o cavalo solto ainda entra
     cavalo: { nome: 'Cavalo', peso: 480, vida: 600, andar: 1.35, correr: 9.5, xp: 60, carne: 5, raio: .95, altura: 1.55, longo: .92, grosso: .33, resist: {}, bravo: true, coice: 34, vau: .8, vira: 3.6 },
     // longo e grosso: metade do comprimento e da largura do corpo, para o jogador não entrar nele
@@ -79,6 +84,7 @@ const DADOS = {
     urso:  { nome: 'Urso-cinzento', peso: 430, vida: 750, andar: 1.3, correr: 7.4, xp: 180, carne: 6, raio: 1.0, altura: 1.35, longo: 1.04, grosso: .42, resist: {}, bravo: true, vau: 1.0, vira: 3.4, larg: .5,
              aviso: 11, calma: 16, territorio: 62, dano: 30, caca: { cervo: 1, boi: .7, raposa: .6 }, descanso: [110, 230],
              patada: { dano: 30, dur: 1.0, empurra: 1.2, alcance: 1.05, avanca: .9, frente: 1.5 }, mordida: { dano: 44, dur: 1.4, empurra: .6, alcance: .95, avanca: 1.7, frente: 1.65 } },
+    corujurso: { nome: 'Corujurso-Boreal', peso: 620, vida: 3400, andar: 2, correr: 9, xp: 400, carne: 7, raio: 1.02, altura: 1.5, longo: 1.08, grosso: .44, resist: {} }, // só o chefão usa; roteiro em corujurso.js
     // só o chefão usa: em pé, alto e largo (bipede). O corpo e os golpes estão em troll.js
     troll: { nome: 'Troll-Grutal', peso: 1400, vida: 4000, andar: 1.6, correr: 3, xp: 400, carne: 8, raio: .95, altura: 3.2, bipede: true, resist: {} }
   },
@@ -132,6 +138,17 @@ const DADOS = {
       especial: { nome: 'Esmagamento', aviso: 1.45, primeiro: 5, intervalo: 8, dano: 72, danoBorda: 24, raio: 6.4, queda: 2.2, folga: .9, pulo: .82, guarda: .4, aberto: 1.55 },
       furia: { vida: .5, ritmo: 1.22, intervalo: 6.5 }, // com menos desta fração da vida ele apressa os mesmos golpes
       xp: 800, xpRepetido: .4, recompensas: { ouro: 140, carne: 6, garra: 1, maca: 1 } },
+    // passo: m/s perto e longe. derruba: chance do Arranhão; raios: círculo de cada um dos três impactos; tonto: segundos desorientado depois de bater em pedra
+    { id: 'corujurso', nome: 'Corujurso-Boreal', titulo: 'Senhor do Salão Boreal', base: 'corujurso', escala: 1.45, pele: 'coruja', vida: 3400, dano: 36, atordoa: 1.3, silencio: 'O Salão Boreal está em silêncio',
+      area: { nome: 'Salão Boreal', x: 198, z: 444, raio: 27, entrada: -Math.PI / 2, estilo: 'boreal' }, golpes: 'corujurso', passo: [4.4, 9.4],
+      arranhao: { dano: 25, dur: .82, empurra: 1.1, alcance: 1.02, avanca: 1.5, derruba: .25 },
+      bicada: { dano: 42, dur: 1.18, empurra: .7, alcance: .92, avanca: 2.0 },
+      impacto: { dano: 40, danoBorda: 14, dur: 2.5, avanca: 2.9, raio: 4.4, raios: [3.6, 3.6, 4.9], queda: 2, folga: .9, pulo: .7, guarda: .4, intervalo: 11, aberto: 1.6 },
+      investida: { dano: 32, aviso: .62, veloz: 15, alcance: 9.5, empurra: 2.4, tonto: 2.4, intervalo: 9 },
+      escalada: { veloz: 7.5, espia: .55, intervalo: 13 }, // veloz: m/s subindo; espia: segundos parado no alto
+      // dano: cada um dos dois arranhões com o jogador no chão; risca e fim: segundos de cada gesto; a bicada do fim mata. tempo: só o anel do botão
+      especial: { nome: 'Estraçalhamento', aviso: 1.35, primeiro: 8, intervalo: 13, alcance: 13, veloz: 19, pega: 1.75, sobre: .55, dano: 20, risca: .72, fim: .95, tempo: 2, apertos: 4, longe: 1.35, aberto: 1.7, solto: 1.1 },
+      furia: { vida: .5, ritmo: 1.18, intervalo: 9 }, xp: 1300, xpRepetido: .4, recompensas: { ouro: 240, carne: 7 } },
     // cav: caverna onde ele vive (cavernas.js). A área fica nas coordenadas de dentro (3000 + x, 3000 + z); entrada aponta para o túnel
     { id: 'troll', nome: 'Troll-Grutal', titulo: 'Fome das Profundezas', base: 'troll', escala: 1, vida: 4000, dano: 30, atordoa: 1.5, cav: 'covil-grutal', silencio: 'A caverna está em silêncio',
       resist: { Corte: 'Resistente', Esmagamento: 'Resistente', Chamas: 'Fraco', Luz: 'Fraco' },
@@ -167,15 +184,18 @@ const DADOS = {
     ['Conversas','Chegue perto de alguém e use E, ou toque no aviso. Toque em Continuar para avançar a fala, escolha uma resposta e, depois, pergunte o que quiser. Até mais encerra a conversa. No teclado: E avança, 1 a 3 escolhem e Esc encerra.'],
     ['Esquiva','Pressione Q, ou toque no botão de esquiva, para rolar na direção em que anda. Parado, você dá um passo para trás. Por um instante nada o atinge. Custa estamina.'],
     ['Lobos','Escute os rosnados e vigie os flancos. Se um lobo se afastar depois da mordida, procure os outros antes de persegui-lo.'],
-    ['Alces','De longe, o alce não liga para você. Se chegar perto demais, ele abaixa a cabeça, põe as orelhas para trás e raspa o chão: recue. Se insistir, ele investe. Saia de lado na última hora, ou bloqueie. A fêmea com filhote perde a paciência mais cedo.'],
+    ['Alces','De longe, o alce não liga para você. Se chegar perto demais, ele abaixa a cabeça, põe as orelhas para trás e raspa o chão: recue. Se insistir, ele investe, bate forte e pode derrubar você. Saia de lado na última hora, ou bloqueie. A fêmea com filhote perde a paciência mais cedo.'],
     ['Cavalos','Eles vivem em campos abertos e deixam você chegar perto. Ofereça três frutas, uma de cada vez, e monte. Depois de alguns passos ele é seu. Você pode ter até três. Correr faz galopar; pular salta. Se ferir um cavalo solto, ele foge ou revida com um coice, conforme o gênio dele.'],
     ['Seu cavalo','O botão da ferradura (ou H, para assobiar) chama o cavalo e dá as ordens: Seguir, Ficar e Mandar embora (G alterna Seguir e Ficar; J manda embora). Montado, dá para atacar, mas não para bloquear nem esquivar. Ele não entra em cavernas, casas nem nas arenas dos chefões. M mostra no mapa onde cada um está.'],
     ['Ursos-cinzentos','Vivem sozinhos, espalhados por quase todas as regiões, em várias cores. Comem fruta e caçam cervos, bois e raposas. Se você chegar perto, o urso fica em pé e ruge: afaste-se devagar e ele o deixa em paz. Perto da comida ele se irrita de mais longe.'],
-    ['Raposas','A raposa-vermelha é arisca e foge de longe. Agachado você chega mais perto. Ela espreita gansos, perus e corvos, e os lobos correm atrás dela.'],
+    ['Raposas','A raposa-vermelha é arisca e foge de longe. Agachado você chega mais perto. Ela espreita gansos, perus e corvos, e também coelhos; os lobos correm atrás dela.'],
+    ['Linces','O lince vive sozinho na mata fechada e some antes de você chegar perto. Se você correr atrás dele, ou o encurralar, ele se vira e ataca com arranhões. Deixe-o ir e ele o deixa em paz.'],
+    ['Coelhos e trutas','Os coelhos pastam em bandos e fogem em zigue-zague; chegue agachado. As trutas nadam em cardume em rios e lagos: use o arco da margem, ou nade até elas. A truta ferida boia, e dá para recolher a carne.'],
     ['Chefões','Cada chefão vive numa área própria, marcada no mapa, e não sai dela. A luta começa quando você entra; se fugir, ele recupera a vida. Depois de vencê-lo, entre na arena e toque em Lutar Novamente (ou E) para enfrentá-lo outra vez. Ataque quando ele terminar o golpe e ficar ofegante.'],
     ['Lobo Alfa','As mordidas podem ser bloqueadas; o Bote na garganta, dos olhos acesos, só pode ser evitado saindo da frente ou esquivando na hora do salto. Se ele o derrubar, aperte Sair (ou E, ou o clique) quatro vezes antes que o tempo acabe.'],
     ['Troll-Grutal','Vive no fundo da Caverna do Grutal, nos Campos do Abismo. A pele resiste a corte e a esmagamento, mas queima fácil. Com a tocha na mão, e perto dele, ele cobre o rosto e recua; também evita o clarão que cai do teto. No Agarrão, aperte Sair (ou E, ou o clique) cinco vezes. A Rocha e o Pisão derrubam: esquive, saia da frente ou, no Pisão, pule na hora. Irritado, quase não liga para o fogo.'],
     ['Urso-Cinzento Dominante','A Patada é rápida e empurra; a Mordida demora mais e dói mais. As duas podem ser bloqueadas, mas gastam muita estamina. Quando ele ficar em pé, saia do círculo no chão: o Esmagamento derruba por 2,2 segundos e nenhuma guarda segura. Também vale esquivar, ou pular, bem na hora em que as patas batem.'],
+    ['Corujurso-Boreal','Vive no Salão Boreal, as grandes ruínas a leste da Cidadela dos Antigos. O Arranhão às vezes derruba; a Bicada dói mais. No Impacto Bruto ele crava as garras no chão três vezes: saia dos círculos, esquive ou pule na hora. Atraia a Investida contra uma coluna ou um muro e ele fica desorientado. Quando ele ficar em pé e gritar, saia da linha: se o Estraçalhamento pegar, aperte Sair (ou E, ou o clique) quatro vezes antes da bicada. Ele também escala os blocos do salão e salta de lá.'],
     ['Itens','Use E ou toque no aviso perto de baús e objetos. Abra o inventário com I, escolha um item e selecione um dos quatro espaços. Use 1 a 4 ou a roda do mouse para trocar de item.'],
     ['Sobrevivência','Coma frutas e carne. Beba no rio a oeste. Segure C ou o botão de mergulho em água funda e solte para subir. Sem comida, água ou ar, você perde vida.'],
     ['Jornada','M abre o mapa. Explore, colete e cace para obter XP. Use P para melhorar atributos. Esc pausa a partida. O progresso fica neste navegador.']
