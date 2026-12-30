@@ -38,4 +38,4 @@ function quadroLuz() { aguaCamera(); const p = J.pos, s = J.s; // todo quadro, d
   LUZ.fogos.forEach((l, i) => { const f = L[i]; if (!f || f[1] > 40) { l.intensity = 0; return; } const o = f[0].userData, t = J.t + f[0].id * 3.1; l.position.copy(f[0].position); l.color.set(o.cor); l.distance = o.alcance * (1 + N * .7); l.intensity = o.forca * (1 + N * .5) * suave(40, 24, f[1]) * (1 - (o.treme ?? .16) * (.5 + .3 * Math.sin(t * 11) + .2 * Math.sin(t * 17.3))); });
 }
 // na beira do Planalto a bruma fica lá embaixo, na várzea: de cima se vê o lago
-function brumaDaBeira(p, h) { const n = noPlanalto(p.x, p.z); return n > 0 ? lerp(h, Math.min(h, -4), (1 - naSudoeste(p.x, p.z)) * n * suave(48, 18, -leGrade(BORV, NB, 7, p.x, p.z)) * (1 - naGarganta(rampaEm(p.x, p.z), p.x, p.z))) : h; }
+function brumaDaBeira(p, h) { const n = noPlanalto(p.x, p.z); return n > 0 ? lerp(h, Math.min(h, -4), (1 - naAba(p.x, p.z)) * n * suave(48, 18, -leGrade(BORV, NB, 7, p.x, p.z)) * (1 - naGarganta(rampaEm(p.x, p.z), p.x, p.z))) : h; }

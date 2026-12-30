@@ -76,6 +76,8 @@ const DADOS = {
              dano: 16, paciencia: 2.6, bote: 4.4, caca: { ganso: .62, peru: .58, corvo: .36, coelho: .66 }, descanso: [90, 200] },
     coelho: { nome: 'Coelho', peso: 2, vida: 22, andar: 1.5, correr: 8.4, xp: 8, carne: 1, raio: .22, altura: .24, resist: {}, bravo: true, medo: 10, vira: 12, vau: .1, larg: .1 },
     truta: { nome: 'Truta', peso: 1.5, vida: 16, andar: .45, correr: 3.6, xp: 8, carne: 1, raio: .22, altura: .10, resist: {}, bravo: true, peixe: true },
+    // Castor: comportamento em castor.js. medo: metros em que foge para a água; nado: velocidade na água; vau alto: entra em qualquer fundo
+    castor: { nome: 'Castor', peso: 22, vida: 95, andar: .75, correr: 4.2, nado: 2.4, xp: 22, carne: 2, raio: .38, altura: .42, resist: {}, bravo: true, medo: 11, vira: 6, vau: 99, larg: .22 },
     // coice: dano de um cavalo que revida; vau: água (m) em que o cavalo solto ainda entra
     cavalo: { nome: 'Cavalo', peso: 480, vida: 600, andar: 1.35, correr: 9.5, xp: 60, carne: 5, raio: .95, altura: 1.55, longo: .92, grosso: .33, resist: {}, bravo: true, coice: 34, vau: .8, vira: 3.6 },
     // longo e grosso: metade do comprimento e da largura do corpo, para o jogador não entrar nele
@@ -196,6 +198,7 @@ const DADOS = {
     ['Troll-Grutal','Vive no fundo da Caverna do Grutal, nos Campos do Abismo. A pele resiste a corte e a esmagamento, mas queima fácil. Com a tocha na mão, e perto dele, ele cobre o rosto e recua; também evita o clarão que cai do teto. No Agarrão, aperte Sair (ou E, ou o clique) cinco vezes. A Rocha e o Pisão derrubam: esquive, saia da frente ou, no Pisão, pule na hora. Irritado, quase não liga para o fogo.'],
     ['Urso-Cinzento Dominante','A Patada é rápida e empurra; a Mordida demora mais e dói mais. As duas podem ser bloqueadas, mas gastam muita estamina. Quando ele ficar em pé, saia do círculo no chão: o Esmagamento derruba por 2,2 segundos e nenhuma guarda segura. Também vale esquivar, ou pular, bem na hora em que as patas batem.'],
     ['Corujurso-Boreal','Vive no Salão Boreal, as grandes ruínas a leste da Cidadela dos Antigos. O Arranhão às vezes derruba; a Bicada dói mais. No Impacto Bruto ele crava as garras no chão três vezes: saia dos círculos, esquive ou pule na hora. Atraia a Investida contra uma coluna ou um muro e ele fica desorientado. Quando ele ficar em pé e gritar, saia da linha: se o Estraçalhamento pegar, aperte Sair (ou E, ou o clique) quatro vezes antes da bicada. Ele também escala os blocos do salão e salta de lá.'],
+    ['Castores','Vivem em família na beira de rios e lagos e passam o dia entre a terra e a água. Comem frutas e roem o tronco das árvores, sem derrubá-las: procure a madeira clara perto do chão. Se você chegar perto, eles correm para a água, batem a cauda e mergulham. Vá agachado.'],
     ['Itens','Use E ou toque no aviso perto de baús e objetos. Abra o inventário com I, escolha um item e selecione um dos quatro espaços. Use 1 a 4 ou a roda do mouse para trocar de item.'],
     ['Sobrevivência','Coma frutas e carne. Beba no rio a oeste. Segure C ou o botão de mergulho em água funda e solte para subir. Sem comida, água ou ar, você perde vida.'],
     ['Jornada','M abre o mapa. Explore, colete e cace para obter XP. Use P para melhorar atributos. Esc pausa a partida. O progresso fica neste navegador.']

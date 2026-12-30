@@ -1,10 +1,10 @@
 // ALFFA · mapa de Woorduan (tecla M). O desenho de fundo é feito uma vez, a partir das grades do terreno; marcas e nomes são refeitos a cada abertura.
-const MAPA = { X: -111, Z: 118, MEIO: 615 }; // centro e metade do lado mostrado, em metros
+const MAPA = { X: -46, Z: 122, MEIO: 688 }; // centro e metade do lado mostrado, em metros
 
 // fundo: relevo com luz de noroeste, mata, campos, água e a serra em volta, que se perde no escuro
 function mapaFundo(W) { const n = Math.round(W / 2), c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = g.createImageData(n, n), d = im.data, M = MAPA.MEIO, X0 = MAPA.X - M, Z0 = MAPA.Z - M, p = 2 * M / n, campos = REGIOES.camposEm(X0, Z0, 2 * M);
   const mist = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], T1 = [43, 66, 50], T2 = [64, 90, 61], CP = [134, 140, 84], AR = [74, 134, 142], AF = [34, 84, 100], RO = [92, 92, 82], NE = [146, 146, 138], FU = [17, 25, 26], FLOR = { margarida: [214, 212, 190], botao: [206, 184, 84], campanula: [128, 124, 176], papoula: [186, 92, 66], cardo: [150, 108, 160], milefolio: [206, 194, 150] };
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + .5) * p + X0, z = (j + .5) * p + Z0, b = x < 8 - MEIO || x > LADO - MEIO - 8 || z < 8 - MEIOZ || z > LADO - MEIOZ - 8 ? Math.max(distContorno(x, z), distContorno(x, z, MUNDO.sudoeste)) + (ruido(x / 24 + 5, z / 24 + 70) - .5) * 13 : borda(x, z), k = (j * n + i) * 4; let c;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + .5) * p + X0, z = (j + .5) * p + Z0, b = x < 8 - MEIO || x > LADO - MEIO - 8 || z < 8 - MEIOZ || z > LADO - MEIOZ - 8 ? Math.max(distContorno(x, z), distContorno(x, z, MUNDO.sudoeste), distContorno(x, z, MUNDO.sudeste)) + (ruido(x / 24 + 5, z / 24 + 70) - .5) * 13 : borda(x, z), k = (j * n + i) * 4; let c;
     if (b < -30) { const t = suave(-30, -52, b + (ruido(x / 9, z / 9) - .5) * 16); d.set(FU, k); d[k + 3] = 255 * (1 - t); continue; }
     const h = altura(x, z), a = nivelAgua(x, z), dx = altura(x + 2.5, z) - altura(x - 2.5, z), dz = altura(x, z + 2.5) - altura(x, z - 2.5), luz = lim(1 + (dx * .9 + dz * .7) * .16, .55, 1.4);
     const ca = CANION.dentro(x, z); if (ca > 0) { c = mist([112, 96, 76], [58, 47, 40], suave(0, 13, ca)).map(v => v * (.86 + .28 * ruido(x / 5, z / 9))); if (Math.hypot(x - PONTE.x, (z - PONTE.z) * 3.4) < CANION.meia(z) + 1) c = [150, 138, 112]; }

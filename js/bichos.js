@@ -1,8 +1,8 @@
 // ALFFA · lince, coelho e truta: onde vivem, como se comportam e, no caso da truta, o corpo. Os corpos do lince e do coelho estão em animais.js; os números, em DADOS.animais.
 Object.assign(FAUNA, {
   // linces: [x, z], sempre um só, em mata fechada. coelhos: [x, z, quantos], de 4 a 12, em clareira ou beira de mata com capim, perto de raposas e linces
-  linces: [[-600, 505], [-408, 602], [-330, 500], [-140, 420], [30, 530], [-260, -160], [200, -70], [180, 150], [-175, 262]],
-  coelhos: [[-440, 486, 9], [-330, 520, 6], [-548, 452, 8], [-160, 446, 7], [104, 512, 10], [-232, -156, 8], [104, -262, 6], [230, 116, 12], [-226, 60, 7], [84, 262, 9], [330, -230, 11], [40, 56, 5], [-428, 62, 10], [62, 510, 4]],
+  linces: [[-600, 505], [-408, 602], [-330, 500], [-140, 420], [30, 530], [-260, -160], [200, -70], [180, 150], [-175, 262], [560, 520], [340, 580]],
+  coelhos: [[-440, 486, 9], [-330, 520, 6], [-548, 452, 8], [-160, 446, 7], [104, 512, 10], [-232, -156, 8], [104, -262, 6], [230, 116, 12], [-226, 60, 7], [84, 262, 9], [330, -230, 11], [40, 56, 5], [-428, 62, 10], [62, 510, 4], [438, 176, 7], [516, 610, 9]],
   /* ---------- lince ----------
      est: 'pasta' (anda, fareja), 'foge', 'caca' (atrás de uma presa: a mesma caçada da raposa) e 'briga' (contra o jogador; fase: ameaca, avanca, golpe, recua, tonto).
      É arisco: some de longe. Mas quem corre atrás dele, o encurrala ou o fere de perto leva arranhões até ele achar que basta. */

@@ -14,6 +14,7 @@ const FAUNA = {
     [-27, 263, 'femea'],   // Sul: várzea
     [-24, 511, 'macho'],   // Planalto: brejo da Lagoa Alta
     [-30, 402, 'casal'],   // Planalto: margem do Poço da Beira
+    [382, 480, 'casal'], [500, 236, 'macho'], // Sudeste: beira do Lago Sem Fim
   ],
   perus: [
     [-195, 11, 6],         // Oeste: orla do campo grande
@@ -23,14 +24,15 @@ const FAUNA = {
     [344, -178, 6],        // Nordeste
     [150, 440, 6],         // Planalto: mata aberta perto da estrada
     [-60, 440, 5],         // Planalto: beira de mata ao norte do Aqueduto
+    [484, 604, 6],         // Sudeste: beira do campo do sul
   ],
   // raposas: [x, z, quantas], 1 ou 2. Beira de mata perto de gansos, perus ou corvos, longe da toca dos lobos
   raposas: [
-    [-205, 40, 1], [-290, 150, 2], [208, 40, 2], [300, 92, 1], [60, 268, 1], [-24, -236, 2], [262, -300, 1], [340, -196, 2], [140, 448, 2], [-70, 452, 1], [44, 30, 1], [-404, 60, 1]
+    [-205, 40, 1], [-290, 150, 2], [208, 40, 2], [300, 92, 1], [60, 268, 1], [-24, -236, 2], [262, -300, 1], [340, -196, 2], [140, 448, 2], [-70, 452, 1], [44, 30, 1], [-404, 60, 1], [396, 268, 1], [470, 590, 2]
   ],
   // cavalos: [x, z, quantos, sorteio], de 1 a 6, em campo aberto. A cor e o porte de cada um vêm do número dele; o quarto valor, se houver, troca as cores do bando
   cavalos: [
-    [-262, 46, 6], [-250, -134, 2], [240, 122, 4], [216, 10, 1], [98, 240, 5, 2], [54, -262, 3], [-112, -236, 1], [322, -302, 6, 5], [274, -392, 3], [356, -238, 1], [128, 468, 4], [-216, 426, 2], [68, 76, 1, 1], [-404, -150, 5, 3], [-424, 236, 3, 6]
+    [-262, 46, 6], [-250, -134, 2], [240, 122, 4], [216, 10, 1], [98, 240, 5, 2], [54, -262, 3], [-112, -236, 1], [322, -302, 6, 5], [274, -392, 3], [356, -238, 1], [128, 468, 4], [-216, 426, 2], [68, 76, 1, 1], [-404, -150, 5, 3], [-424, 236, 3, 6], [422, 160, 3, 4]
   ],
   GRUPOS: { macho: [0, 1], femea: [1, 1], casal: [0, 2], mae: [1, 2], novos: [3, 2] }, // [primeiro algarismo de i, quantos]: 0 macho, 1 fêmea, 2 filhote, 3 macho novo, 4 fêmea
   rebanhos() { return this.alces.map(([x, z, g], k) => { const [s, q] = this.GRUPOS[g] || this.GRUPOS.macho; return ['alce', x, z, q, 9000 + k * 10 + s]; }).concat(this.raposas.map(([x, z, n], k) => ['raposa', x, z, n, 11000 + k * 10]), this.cavalos.map(([x, z, n, q = 0], k) => ['cavalo', x, z, n, 12000 + k * 10 + q * 100])); },
@@ -81,8 +83,8 @@ const FAUNA = {
     if (CICLO.noite > .6 && r() < .6 || r() < .35) return; const agua = r() < .4 && (a.rasos ||= this.rasos(a)); if (agua && agua.length) { a.alvo = agua[r() * agua.length | 0]; a.molha = true; return; }
     for (let k = 0; k < 8; k++) { const x = a.cx + (r() - .5) * 32, z = a.cz + (r() - .5) * 32, y = altura(x, z); if (nivelAgua(x, z) - y < .5 && !bloqueado(x, y + 1, z)) { a.alvo = [x, z]; return; } } },
   rasos(a) { const l = []; for (let i = 0; i < 260 && l.length < 10; i++) { const g = i * 2.39996, q = Math.sqrt(i / 260) * 30, x = a.cx + Math.cos(g) * q, z = a.cz + Math.sin(g) * q, f = nivelAgua(x, z) - altura(x, z); if (f > .28 && f < .78 && Math.abs(nivelAgua(x + 3, z) - nivelAgua(x - 3, z)) < .15) l.push([x, z]); } return l; },
-  botoes: () => '<h3>Alce e peru</h3><div class="itens"><button data-fauna="macho">Chamar alce</button><button data-fauna="mae">Chamar fêmea e filhote</button><button data-fauna="peru">Chamar perus</button><button data-fauna="raposa">Chamar raposas</button><button data-fauna="cavalo">Chamar cavalos</button><button data-fauna="urso">Chamar urso-cinzento</button><button data-fauna="lince">Chamar lince</button><button data-fauna="coelho">Chamar coelhos</button></div>',
-  chama(g) { const x = J.pos.x - Math.sin(J.s.dir) * 18, z = J.pos.z - Math.cos(J.s.dir) * 18; if (g === 'peru') return AVES.chama('peru', 6); if (g === 'lince' || g === 'coelho') { this.nl = (this.nl || 0) + 1; const L = []; for (let i = 0; i < (g === 'lince' ? 1 : 7); i++) L.push(nasce(g, x, z, (g === 'lince' ? 14500 : 15500) + this.nl * 20 + i)); return L; } if (g === 'urso') { this.nu = (this.nu || 0) + 1; return [nasce('urso', x, z, 13500 + this.nu * 10 + this.nu % 7 + 1)]; } if (g === 'raposa' || g === 'cavalo') { const n = (g === 'raposa' ? 11500 : 12500) + (this.nc = (this.nc || 0) + 10); return Array.from({ length: g === 'raposa' ? 2 : 4 }, (_, i) => nasce(g, x, z, n + i)); } const [s, q] = this.GRUPOS[g], n = 9500 + (this.nc = (this.nc || 0) + 10) + s, l = []; for (let i = 0; i < q; i++) l.push(nasce('alce', x, z, n + i)); return l; } };
+  botoes: () => '<h3>Alce e peru</h3><div class="itens"><button data-fauna="macho">Chamar alce</button><button data-fauna="mae">Chamar fêmea e filhote</button><button data-fauna="peru">Chamar perus</button><button data-fauna="raposa">Chamar raposas</button><button data-fauna="cavalo">Chamar cavalos</button><button data-fauna="urso">Chamar urso-cinzento</button><button data-fauna="lince">Chamar lince</button><button data-fauna="coelho">Chamar coelhos</button><button data-fauna="castor">Chamar castores</button></div>',
+  chama(g) { const x = J.pos.x - Math.sin(J.s.dir) * 18, z = J.pos.z - Math.cos(J.s.dir) * 18; if (g === 'peru') return AVES.chama('peru', 6); if (g === 'castor') { this.nk = (this.nk || 0) + 1; return [0, 1].map(i => nasce(g, x, z, 17500 + this.nk * 10 + i)); } if (g === 'lince' || g === 'coelho') { this.nl = (this.nl || 0) + 1; const L = []; for (let i = 0; i < (g === 'lince' ? 1 : 7); i++) L.push(nasce(g, x, z, (g === 'lince' ? 14500 : 15500) + this.nl * 20 + i)); return L; } if (g === 'urso') { this.nu = (this.nu || 0) + 1; return [nasce('urso', x, z, 13500 + this.nu * 10 + this.nu % 7 + 1)]; } if (g === 'raposa' || g === 'cavalo') { const n = (g === 'raposa' ? 11500 : 12500) + (this.nc = (this.nc || 0) + 10); return Array.from({ length: g === 'raposa' ? 2 : 4 }, (_, i) => nasce(g, x, z, n + i)); } const [s, q] = this.GRUPOS[g], n = 9500 + (this.nc = (this.nc || 0) + 10) + s, l = []; for (let i = 0; i < q; i++) l.push(nasce('alce', x, z, n + i)); return l; } };
 document.addEventListener('click', e => { const t = e.target.closest?.('button')?.dataset.fauna; if (t) { fecha(); FAUNA.chama(t); } });
 
 /* ---------- raposa-vermelha ----------
