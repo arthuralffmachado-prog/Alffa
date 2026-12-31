@@ -31,6 +31,8 @@ const MOV = {
 /* ---------- empunhaduras e golpes ----------
    No eixo do tronco: x para a direita, y para cima, z negativo para a frente, origem no peito (ombros em y 0,23).
    Mão: g = palma, b = para onde a arma aponta, e = para onde o fio corta. */
+// itens carregados em pé, com a ponta para o alto; e o jeito de mexer o corpo com cada um
+const EM_PE = new Set(['tocha', 'lanca', 'cajado']), TIPO_MAO = id => { const t = DADOS.itens[id]?.tipo; return id === 'besta' ? 'besta' : t === 'magia' || t === 'estaca' ? 'corpo' : t; };
 const EMPUNHA = { espada: { x: -.42, z: Math.PI / 2 }, machado: { x: -.25, z: 0 }, maca: { x: -.25, z: 0 }, tocha: { x: -.25, z: 0 }, arco: { x: -Math.PI / 2, z: 0 }, padrao: { x: 0, z: 0 } };
 // quadros-chave: t, g(3), b(3), e(3), giro do tronco, inclinação, giro do quadril, avanço, altura, pé direito à frente
 const GOLPES = {
@@ -296,14 +298,18 @@ function criaHeroi({ especie, sexo, tom }) {
     q3.identity().slerp(q1, .5); osso[an].quaternion.multiply(q3); resolve(an); osso[h].quaternion.copy(q3.invert()).multiply(q2).multiply(q1); resolve(h); }
 
   /* ---------- arco: corda e flecha próprias, para puxar e soltar ---------- */
-  let arco = null; const noCorda = new V();
+  let arco = null, besta = null; const noCorda = new V();
   function montaArco(g, mad) { const c = copiaForma.c.arcoNu.corda, r = { mad, puxa: 0, soltou: false, a: new V(...c.a), b: new V(...c.b), z: c.z, fios: [], fl: modeloFlecha() }; for (let i = 0; i < 2; i++) { const m = new T.Mesh(HEROI.fio ||= new T.CylinderGeometry(.0026, .0026, 1, 5, 1).translate(0, .5, 0), HEROI.fioM ||= new T.MeshStandardMaterial({ color: '#e9dfc6', roughness: .8 })); m.castShadow = true; g.add(m); r.fios.push(m); } r.fl.visible = false; g.add(r.fl); return r; }
   function quadroArco(puxa, solta) { const f = 1 + puxa * .5, y = 1 - puxa * .07; arco.mad.scale.set(1, y, f); // a madeira verga e a corda vibra ao soltar
     noCorda.set(0, 0, arco.z + puxa * .34 + (solta ? ML.corda.x : 0)); [arco.a, arco.b].forEach((p, i) => { const m = arco.fios[i]; m.position.set(p.x, p.y * y, p.z * f); t1.copy(noCorda).sub(m.position); m.scale.set(1, t1.length(), 1); m.quaternion.setFromUnitVectors(CIMA, t1.normalize()); }); }
 
+  /* ---------- besta: a corda vai da noz (armada) até a frente, e o virote fica na calha ---------- */
+  function montaBesta(g) { const r = { fios: [], fl: modeloVirote(), foi: false }; for (let i = 0; i < 2; i++) { const m = new T.Mesh(HEROI.fio ||= new T.CylinderGeometry(.0026, .0026, 1, 5, 1).translate(0, .5, 0), HEROI.fioM ||= new T.MeshStandardMaterial({ color: '#e9dfc6', roughness: .8 })); m.castShadow = true; g.add(m); r.fios.push(m); } r.fl.position.set(0, BESTA.y + .012, BESTA.noz - .22); g.add(r.fl); return r; }
+  function quadroBesta(puxa, tem) { noCorda.set(0, BESTA.y, lerp(BESTA.solta, BESTA.noz, puxa)); [1, -1].forEach((l, i) => { const m = besta.fios[i]; m.position.set(l * BESTA.x, BESTA.y - .004, BESTA.z + .035 * puxa); t1.copy(noCorda).sub(m.position); m.scale.set(1, t1.length(), 1); m.quaternion.setFromUnitVectors(CIMA, t1.normalize()); }); besta.fl.visible = tem; }
+
   /* ---------- armas nas mãos ---------- */
-  function poe(id) { if (item) mao.remove(item); item = null; arco = null; if (id) { const m = EMPUNHA[id] || EMPUNHA.padrao;
-      if (id === 'arco') { item = new T.Group(); const mad = formaArcoNu(); item.add(mad); arco = montaArco(item, mad); quadroArco(0); } else item = modeloItem(id);
+  function poe(id) { if (item) mao.remove(item); item = null; arco = besta = null; if (id) { const m = EMPUNHA[id] || EMPUNHA.padrao;
+      if (id === 'arco') { item = new T.Group(); const mad = formaArcoNu(); item.add(mad); arco = montaArco(item, mad); quadroArco(0); } else item = modeloItem(id); if (id === 'besta') { besta = montaBesta(item); quadroBesta(1, true); }
       item.rotation.set(m.x, 0, m.z, 'XYZ'); mao.add(item); } api.item = id; mostraArma(); }
   function mostraArma() { const id = api.item, some = guardado && DADOS.itens[id]?.tipo !== 'comida'; if (item) item.visible = !guardado; malha.punho.visible = id !== 'espada' || !!some; }
 
@@ -320,7 +326,7 @@ function criaHeroi({ especie, sexo, tom }) {
     apara(f, perfeita) { ML.apara.v += (perfeita ? -3.2 : 4.2) * f; if (!perfeita) ML.afunda.v -= .9 * f; }, // pancada na guarda: cede para trás; na defesa perfeita, empurra para a frente
     salta() { ML.afunda.v -= 1.7; }, pousa(vy) { ML.afunda.v -= Math.min(9, vy * .85); },
     anima(dt, t, e) { // e: ver atualizaJogador em jogo.js
-      if (dt <= 0) return; const id = this.item, tipo = DADOS.itens[id]?.tipo, yaw = o.rotation.y, K = r => MOV.k(r, dt);
+      if (dt <= 0) return; const id = this.item, tipo = TIPO_MAO(id), yaw = o.rotation.y, K = r => MOV.k(r, dt);
       if (yaw0 === null || op.distanceTo(o.position) > 3) { yaw0 = yaw; for (const s of 'DE') { const f = pes[s], x = o.position.x + Math.cos(yaw) * f.l * RX, z = o.position.z - Math.sin(yaw) * f.l * RX; f.a.set(x, o.position.y + nPe, z); pousa(f, x, z, yaw, 0); f.p = f.livre = 0; } vA.set(e.vx, 0, e.vz); vS.copy(vA); }
       /* ----- grandezas do movimento ----- */
       vS.lerp(t1.set(e.vx, 0, e.vz), K(16)); velS = vS.length(); const v = velS, sy = Math.sin(yaw), cy = Math.cos(yaw), dx = v > .05 ? vS.x / v : -sy, dz = v > .05 ? vS.z / v : -cy;
@@ -332,11 +338,11 @@ function criaHeroi({ especie, sexo, tom }) {
 
       /* ----- estado de cada camada de ação ----- */
       const g = e.golpe; if (g >= 0) { if (clipe.n !== e.clipeN) { clipe.n = e.clipeN; gv0.set(gv); clipe.tem = clipe.w > .25; } clipe.g = g; clipe.id = e.clipeId; clipe.i = e.clipe; }
-      const cTipo = DADOS.itens[clipe.id]?.tipo, saiG = cTipo === 'corpo' ? (e.fila ? 1 : 1 - suave(.70, 1, clipe.g)) : cTipo === 'arco' ? 1 - suave(.78, 1, clipe.g) : 1 - suave(.80, 1, clipe.g); clipe.w += ((g >= 0 ? saiG : 0) - clipe.w) * K(g >= 0 && clipe.g < .5 ? 22 : 13); if (clipe.w < .004) clipe.w = 0;
+      const cTipo = TIPO_MAO(clipe.id), saiG = cTipo === 'corpo' ? (e.fila ? 1 : 1 - suave(.70, 1, clipe.g)) : cTipo === 'arco' || cTipo === 'besta' ? 1 - suave(.80, 1, clipe.g) : 1 - suave(.80, 1, clipe.g); clipe.w += ((g >= 0 ? saiG : 0) - clipe.w) * K(g >= 0 && clipe.g < .5 ? 22 : 13); if (clipe.w < .004) clipe.w = 0;
       if (e.acao) { acaoV.tipo = e.acao.tipo; acaoV.u = e.acao.u; acaoV.a = e.acao; } acaoV.w += ((e.acao ? suave(0, .2, e.acao.u) * (1 - suave(.72, 1, e.acao.u)) : 0) - acaoV.w) * K(e.acao ? 24 : 14); if (acaoV.w < .004) acaoV.w = 0; const wA = acaoV.w, uA = acaoV.u;
       let wT = 0; if (api.troca) { const c = api.troca; c.t += dt / c.dur; if (!c.feito && (c.t > .46 || g >= 0)) { c.feito = true; poe(c.id); } wT = suave(0, .4, c.t) * (1 - suave(.52, 1, c.t)); if (c.t >= 1) api.troca = null; }
-      const wS = cTipo === 'corpo' ? clipe.w : 0, wF = cTipo === 'arco' ? clipe.w : 0, wC = cTipo === 'comida' ? clipe.w : 0;
-      { const guarda = e.nado && g < 0 && wNado > .15 || wA > .15 && ['bebe', 'carne'].includes(acaoV.tipo) && tipo === 'comida' || !!e.costas && wCai > .05 || wMonta > .5 && g < 0 && clipe.w < .04 && !!id && id !== 'tocha'; if (guarda !== !!guardado) { guardado = guarda; mostraArma(); } }
+      const wS = cTipo === 'corpo' ? clipe.w : 0, wF = cTipo === 'arco' ? clipe.w : 0, wX = cTipo === 'besta' ? clipe.w : 0, wC = cTipo === 'comida' ? clipe.w : 0;
+      { const guarda = e.nado && g < 0 && wNado > .15 || wA > .15 && ['bebe', 'carne'].includes(acaoV.tipo) && tipo === 'comida' || !!e.costas && wCai > .05 || wMonta > .5 && g < 0 && clipe.w < .04 && !!id && id !== 'tocha' && id !== 'cajado'; if (guarda !== !!guardado) { guardado = guarda; mostraArma(); } }
       if (wS > 0) { const L = GOLPES[clipe.id] || GOLPES.espada; gv[15] = 0; MOV.curva(L[clipe.i % L.length], clipe.g, gv); if (clipe.tem) { const u = suave(0, .15, clipe.g); for (let i = 0; i < 16; i++) gv[i] = lerp(gv0[i], gv[i], u); } }
 
       /* ----- parado, andando, trotando e correndo ----- */
@@ -350,8 +356,9 @@ function criaHeroi({ especie, sexo, tom }) {
       // braços: cada um acompanha a perna do lado oposto; o cotovelo fecha quando a mão vai à frente
       const amp = lerp(lerp(.30, .46, suave(.6, 1.8, velS)), lerp(.60, .78, pique), corr), cb = Math.cos(w - .18), cot = lerp(.20, lerp(1.25, 1.38, pique), corr), abre = lerp(.07, .13, corr) + r * .008 * rA;
       P.bDx = mv * (-cb * amp + lerp(0, -.12, corr)) + .04 * k1; P.bEx = mv * (cb * amp + lerp(0, -.12, corr)) + .04 * k1; P.aD = lerp(.16, cot - cb * lerp(.14, .22, corr), mv); P.aE = lerp(.16, cot + cb * lerp(.14, .22, corr), mv); P.bDz = abre; P.bEz = -abre; P.bDy = .30 * corr * mv + .10; P.bEy = -P.bDy; P.gE = .28 + .42 * mv * corr; P.gD = id ? 1 : P.gE; P.mD = P.mE = .06;
-      if (tipo === 'corpo' && id !== 'tocha') { P.bDx = P.bDx * lerp(1, .60, mv) - .06 * k1 + .02; P.aD = lerp(.42, lerp(.50, .95 - cb * .10, corr), mv); P.bDz += .12; P.bDy = -.14; const lam = lerp(-.16, lerp(-.10, .28 - cb * .10, corr), mv); /* o punho segura a lâmina quase firme enquanto o braço balança */ P.mD = lim(lam - P.bDx - P.aD - P.px - P.qx, -1.1, .5); }
-      if (id === 'tocha') { P.bDx = .62 - cb * .10 * mv; P.aD = 1.30 + r * .02 - cb * .05 * mv; P.mD = -.25; P.bDz = .20; P.bDy = -.05; }
+      if (tipo === 'corpo' && !EM_PE.has(id)) { P.bDx = P.bDx * lerp(1, .60, mv) - .06 * k1 + .02; P.aD = lerp(.42, lerp(.50, .95 - cb * .10, corr), mv); P.bDz += .12; P.bDy = -.14; const lam = lerp(-.16, lerp(-.10, .28 - cb * .10, corr), mv); /* o punho segura a lâmina quase firme enquanto o braço balança */ P.mD = lim(lam - P.bDx - P.aD - P.px - P.qx, -1.1, .5); }
+      if (EM_PE.has(id)) { P.bDx = .62 - cb * .10 * mv; P.aD = 1.30 + r * .02 - cb * .05 * mv; P.mD = -.25; P.bDz = .20; P.bDy = -.05; }
+      if (id === 'besta') { P.bDx = P.bDx * .35 + .30; P.aD = 1.05 - cb * .05 * mv; P.bDz += .10; P.mD = -.05; P.bDy = .25; } if (wX > 0) P.px = lerp(P.px, (e.mira || 0) * .22, wX);
       if (id === 'arco') { P.bDx = P.bDx * .5; P.aD = lerp(.30, .8, corr * mv); P.bDz += .12; P.mD = .1; P.bDy = -.1; }
       if (tipo === 'comida') { P.aD = Math.max(P.aD, .85); P.mD = -.1; P.gD = .75; }
       if (wGuarda > 0) { const gw = wGuarda; P.hy -= .055 * gw * k1; P.px -= .07 * gw; P.qy -= .20 * gw * k1; P.py -= .16 * gw * k1; P.dEz = -.17 * gw; P.dDz = .15 * gw; P.dDx = .05 * gw; P.bEx = lerp(P.bEx, .55, gw * .8); P.aE = lerp(P.aE, 1.15, gw * .8); P.bEz -= .12 * gw; P.hy += Math.sin(t * 2.6) * .006 * gw * k1; P.hx += Math.sin(t * 1.3) * .014 * gw * k1; }
@@ -366,7 +373,7 @@ function criaHeroi({ especie, sexo, tom }) {
       /* ----- no ar: sobe recolhendo as pernas, cai procurando o chão ----- */
       if (wAr > 0) { mistura(S, P, 1); const cai = suave(1.5, -4, e.vy), an = Math.min(1, velS / 4), f0 = fase < .5 ? 1 : -1; lista(S, { hy: 0, hx: 0, qx: lerp(-.10, .02, cai) - .05 * an, px: lerp(-.10, -.16, cai), qz: 0, py: 0, qy: 0, kx: lerp(.12, -.10, cai) });
         const fr = f0 > 0 ? 'D' : 'E', tr = f0 > 0 ? 'E' : 'D'; S['L' + fr + 'y'] = lerp(.26, .10, cai); S['L' + fr + 'z'] = lerp(-.20, -.16, cai) * (.5 + .5 * an); S['L' + fr + 'p'] = lerp(-.35, .05, cai); S['L' + tr + 'y'] = lerp(.16, .05, cai); S['L' + tr + 'z'] = lerp(.26, .10, cai) * (.4 + .6 * an); S['L' + tr + 'p'] = lerp(-.95, -.35, cai); S.LDx = .02; S.LEx = -.02;
-        S.bDx = lerp(.35, .25, cai) - .5 * an * f0 * (1 - cai); S.bEx = lerp(.35, .25, cai) + .5 * an * f0 * (1 - cai); S.bDz = lerp(.35, .85, cai); S.bEz = -S.bDz; S.aD = Math.max(P.aD, lerp(.9, .6, cai)); S.aE = lerp(1.0, .6, cai); if (id === 'tocha') lista(S, { bDx: .7, aD: 1.2, bDz: .3 }); mistura(P, S, wAr); }
+        S.bDx = lerp(.35, .25, cai) - .5 * an * f0 * (1 - cai); S.bEx = lerp(.35, .25, cai) + .5 * an * f0 * (1 - cai); S.bDz = lerp(.35, .85, cai); S.bEz = -S.bDz; S.aD = Math.max(P.aD, lerp(.9, .6, cai)); S.aE = lerp(1.0, .6, cai); if (EM_PE.has(id)) lista(S, { bDx: .7, aD: 1.2, bDz: .3 }); mistura(P, S, wAr); }
       /* ----- na água: crawl na superfície, peito debaixo dela, parado boia de pé mexendo mãos e pernas ----- */
       const nav = suave(.5, 1.5, velS); let wMergulho = 0; if (wNado > 0) { nadoV += ((e.nado ? nav : 0) - nadoV) * K(5); nadoP += ((e.sub ? 1 : 0) - nadoP) * K(4); wMergulho = nadoP; const n = Math.max(nadoV, nadoP * .75), cr = nadoF * 5.0, pt = nadoF * 4.4, bat = nadoF * 15, ps = Math.sin(pt), rola = Math.sin(cr) * .42 * n * (1 - nadoP); mergV += (lim(e.vy, -2.2, 2.2) - mergV) * K(5);
         const ix = lerp(-1.36, -1.42 + mergV * .30, nadoP); limpa(S); lista(S, { hy: lerp(-.20 + Math.sin(t * 2) * .012, .04 * (1 - nadoP), n), hz: .30 * n, qx: lerp(-.10, ix, n), py: rola, qy: 0, px: .10 * n, kx: lerp(.12, .55, n), ky: -rola * .5 + Math.max(0, Math.sin(cr + .6)) * .5 * n * (1 - nadoP), gD: .12, gE: .12, bDx: .6, bEx: .6, aD: .6, aE: .6, bDz: .6, bEz: -.6 });
@@ -405,7 +412,7 @@ function criaHeroi({ especie, sexo, tom }) {
       const M_ = e.monta, wM = M_ ? M_.w * (1 - Math.min(1, wCai * 6)) : 0; wMonta = wM;
       if (wM > 0) { const gal = suave(6, 10, M_.v), tr = suave(2.4, 3.6, M_.v) * (1 - gal), f1 = M_.f * 6.28319, bt = Math.sin(f1), lo = Math.sin(t * .6) * .5 * (1 - suave(0, 1, M_.v)), age = Math.max(wS, wF, wC), sb = M_.sobe || 0; limpa(S);
         lista(S, { hy: tr * (.035 + .035 * bt) + gal * (.05 + .015 * bt) + sb * .07, hz: -gal * .03 - sb * .05, qx: -.04 - gal * .20 - sb * .14, px: -.03 + r * .012 - tr * .05 - gal * .18 + gal * .05 * bt - sb * .10, py: (M_.torce || 0) + (gv[9] || 0) * .75 * wS + .55 * wF, pz: lo * .03, kx: lerp(-.02, .30, gal) + lim(e.mira || 0, -.7, .7) * .45, ky: olhaS * .62 * (1 - age), bDx: .34 + gal * .28 + tr * .02 * bt, bDy: -.10, bDz: .15, aD: 1.12 + gal * .10 - gal * .10 * bt, mD: -.12, bEx: .34 + gal * .28, bEy: .10, bEz: -.15, aE: 1.12 + gal * .10 - gal * .10 * bt, mE: -.12, gD: 1, gE: .9 });
-        if (wS > 0) { S.px += gv[10] * .7 * wS; } if (wF > 0) S.px = lerp(S.px, (e.mira || 0) * .22, wF); if (id === 'tocha') lista(S, { bDx: .72, aD: 1.25, bDz: .30, mD: -.25 });
+        if (wS > 0) { S.px += gv[10] * .7 * wS; } if (wF > 0) S.px = lerp(S.px, (e.mira || 0) * .22, wF); if (EM_PE.has(id)) lista(S, { bDx: .72, aD: 1.25, bDz: .30, mD: -.25 });
         for (const s of 'DE') { const l = s === 'D' ? 1 : -1, L = 'L' + s; S[L + 'x'] = l * (.265 - RX * .5); S[L + 'y'] = .235 + gal * .07 + tr * (.012 - .012 * bt) + sb * .05; S[L + 'z'] = -.075 + gal * .10 + sb * .06 + lo * .008 * l; S[L + 'p'] = .10 - gal * .10; }
         mistura(P, S, wM); }
 
@@ -445,7 +452,7 @@ function criaHeroi({ especie, sexo, tom }) {
       if (naFP && id) { const B = HEROI.BASE_FP[id] || HEROI.BASE_FP.comida; poeMao(D, 1, B.g, B.b, B.e, B.polo, mB); }
       else if (wGuarda > 0 && tipo === 'corpo' && !e.nado) { const B = HEROI.GUARDA[id] || HEROI.GUARDA.espada; c1.copy(B.g); c1.y += Math.sin(t * 2.6) * .008; poeMao(D, wGuarda * (1 - .8 * mv * corr), c1, B.b, B.e, B.polo, mi * .3); }
       if (wNado > 0 && !e.cai) { const cr = nadoF * 5.0 / 6.28319, pt = nadoF * 4.4 / 6.28319 + .0, sc = nadoF * 3.2, n = nadoV; for (const s of 'DE') { const M = MA[s], l = M === D ? 1 : -1; MOV.laco(CRAWL, cr + (l > 0 ? 0 : .5), c1); MOV.laco(PEITO, pt, c2); c1.lerp(c2, nadoP); c3.set(.40 + Math.cos(sc) * .10, -.02 + Math.sin(sc * 2) * .04, -.26 + Math.sin(sc) * .12); c3.lerp(c1, Math.max(n, nadoP * .9)); c3.x *= l; c4.set(l * .9, -.25, lerp(.35, -.1, nadoP)); const ww = wNado * (id && g >= 0 && s === 'D' ? 1 - clipe.w : 1); noTronco(c3, 0, vg); levaMao(M, ww, vg, M.q, dirTronco(c4, 0, vp)); M.mole = ww; } }
-      if (wS > 0) { c1.set(gv[0], gv[1], gv[2]); c2.set(gv[3], gv[4], gv[5]); c3.set(gv[6], gv[7], gv[8]); if (naFP) { const u = 1 - suave(0, .14, clipe.g) + suave(.68, .95, clipe.g); c1.x = c1.x * .80 + .06 * u; c1.y = c1.y * .62 + .13 + .10 * u; c1.z = Math.min(c1.z, -.30) - .06; c2.normalize(); if (clipe.id === 'espada' && clipe.i % 3 === 2) { q3.setFromAxisAngle(CIMA, (gv[9] + gv[11]) * .9); c1.applyQuaternion(q3); c2.applyQuaternion(q3); c1.x += .08; } c2.z = Math.min(c2.z, -.30); } const f = suave(.15, .42, clipe.g); poeMao(D, wS, c1, c2, c3, c4.set(lerp(.75, .30, gv[15]), lerp(-.6, -.05, gv[15]), lerp(.25, 1, gv[15])), naFP ? mi : mG * f); D.mole *= 1 - wS; }
+      if (wS > 0) { c1.set(gv[0], gv[1], gv[2]); c2.set(gv[3], gv[4], gv[5]); c3.set(gv[6], gv[7], gv[8]); if (naFP) { const u = 1 - suave(0, .14, clipe.g) + suave(.68, .95, clipe.g); c1.x = c1.x * .80 + .06 * u; c1.y = c1.y * .62 + .13 + .10 * u; c1.z = Math.min(c1.z, -.30) - .06; c2.normalize(); if (clipe.id === 'espada' && clipe.i % 3 === 2 || clipe.id === 'lanca') { q3.setFromAxisAngle(CIMA, (gv[9] + gv[11]) * .9); c1.applyQuaternion(q3); c2.applyQuaternion(q3); c1.x += .08; } c2.z = Math.min(c2.z, -.30); } const f = suave(.15, .42, clipe.g); poeMao(D, wS, c1, c2, c3, c4.set(lerp(.75, .30, gv[15]), lerp(-.6, -.05, gv[15]), lerp(.25, 1, gv[15])), naFP ? mi : mG * f); D.mole *= 1 - wS; if (clipe.id === 'lanca') { const n = c2.normalize(); c1.addScaledVector(n, naFP ? .34 : .46); c1.y -= .02; poeMao(E, wS * (1 - suave(.80, 1, clipe.g)), c1, n, c3.set(.85, .5, -.1), c4.set(-.7, -.7, .1), naFP ? mi : mG * f); E.mole *= 1 - wS; } }
       if (wB > 0) { const W = (HEROI.BLOQUEIO[id] || HEROI.BLOQUEIO.maos)[naFP ? 1 : 0], rec = ap * (naFP ? .18 : .55), mb = naFP ? mi : mi * .45; // a mão da arma e a que apoia cedem juntas na pancada
         c1.copy(W.d.g); c1.y -= ap * .10; c1.z += rec; poeMao(D, wB, c1, W.d.b, W.d.e, W.d.polo, mb); D.mole *= 1 - wB;
         if (W.apoio) { c1.addScaledVector(W.linha, W.apoio).add(W.e.g); c1.z += .03; } else { c1.copy(W.e.g); c1.z += rec; } poeMao(E, wB, c1, W.e.b, W.e.e, W.e.polo, mb); E.mole *= 1 - wB; }
@@ -453,6 +460,7 @@ function criaHeroi({ especie, sexo, tom }) {
       // rolando: a arma fica deitada para o lado, paralela ao eixo do giro, e não toca o chão; a esquerda apoia no chão e depois abraça o joelho
       if (wGira > 0 && !naFP) { const m = suave(.16, .34, q < 0 ? 1 : q); poeMao(D, wGira, c1.set(lerp(.30, .34, m), lerp(.10, -.12, m), lerp(-.46, -.26, m)), c2.set(1, id === 'arco' ? .55 : .10, id === 'arco' ? -.5 : -.10), c3.set(0, -.5, -.85), c4.set(.8, -.4, .5)); poeMao(E, wGira, c1.set(lerp(-.20, -.23, m), lerp(.16, -.20, m), lerp(-.52, -.34, m)), c2.set(lerp(1, .3, m), 0, lerp(0, -.9, m)), c3.set(0, lerp(.4, -.8, m), lerp(-.9, -.5, m)), c4.set(-.8, -.4, .4)); }
       if (wF > 0) tiroPuxa = atira(wF, clipe.g, mi, naFP, K); else if (arco && arco.puxa) { arco.puxa = 0; arco.fl.visible = false; quadroArco(0, true); }
+      if (besta) atiraBesta(wX, wX > 0 ? clipe.g : 1, mi, naFP);
       if (arco && !wF && Math.abs(ML.corda.x) > 1e-4) quadroArco(0, true);
       if (wC > 0) { const G2 = clipe.g, m = suave(.05, .30, G2) * (1 - suave(.72, .95, G2)); t1.set(.045, boca.y - rep.cabeca.y - .02 + Math.sin(G2 * 40) * .008 * m, boca.z - rep.cabeca.z - .045).applyQuaternion(est.cabeca.q).add(est.cabeca.p); if (naFP) { noTronco(c1.set(.05, .34, -.22), mi, t1); } vg.copy(t1); dirTronco(c2.set(-.55, .55, -.55), 0, vb); dirTronco(c3.set(-.5, .55, .7), 0, ve); giraMao(vb, ve, qa); levaMao(D, wC * m, vg, qa, dirTronco(c4.set(.8, -.9, -.1), 0, vp)); }
       if (wA > 0 && tipo === 'corpo' && acaoV.tipo !== 'fruta' && !naFP) poeMao(D, wA, c1.set(.40, -.16, -.10), c2.set(.62, .42, -.66), c3.set(.3, -.8, -.3), c4.set(.8, -.3, .5)); // afasta a arma para não fincá-la no chão
@@ -485,6 +493,12 @@ function criaHeroi({ especie, sexo, tom }) {
     const wE = w * suave(0, .07, G) * (1 - suave(.60, .85, G)); vb.set(.25, .95, 0); giraMao(vb, bw.copy(mira1).lerp(t1.set(.35, 0, 0), .4), qa); levaMao(MA.E, wE, c3, qa, vp.set(-1, lerp(.1, -.35, nas), .35)); MA.E.mole = 0;
     if (arco) { const temF = G > .10 && !solta && w > .4; arco.puxa = puxa; if (!arco.soltou) ML.corda.x = ML.corda.v = 0; quadroArco(puxa, solta); arco.fl.visible = temF; if (temF) { const enc = suave(.12, .20, G); arco.fl.position.set(.012, .02, arco.z + puxa * .34 - .4); arco.fl.position.y -= (1 - enc) * .10; arco.fl.position.x -= (1 - enc) * .05; arco.fl.rotation.set((1 - enc) * -.5, 0, 0); } }
     return puxa; }
+
+  // tiro de besta: ergue ao ombro e dispara; depois abaixa a ponta, puxa a corda até a noz e põe outro virote
+  function atiraBesta(w, G, mi, naFP) { const saiu = G >= .16, rec = suave(.26, .42, G) * (1 - suave(.82, .97, G)), pux = suave(.48, .72, G); if (saiu && !besta.foi && G < .5) { besta.foi = true; ML.coice.v += 1.9; } if (!saiu) besta.foi = false; quadroBesta(saiu ? pux : 1, !saiu || G > .80); if (w <= 0) return;
+    const m2 = mi - .50 * rec, al = w * suave(0, .08, G); t3.set(0, Math.sin(m2), -Math.cos(m2)); if (naFP) c1.set(.13, OLHO - .17 - .10 * rec, 0).addScaledVector(t3, .40); else { c1.copy(est.bracoD.p).addScaledVector(t3, .33); c1.x -= .09; c1.y -= .05 + .13 * rec; } c1.addScaledVector(t3, -ML.coice.x * .6); c1.y += ML.coice.x * .16;
+    const mira1 = c2.copy(t3); vb.set(0, Math.cos(m2), Math.sin(m2)); giraMao(vb, mira1, qa); levaMao(MA.D, al, c1, qa, vp.set(.7, -.8, .3)); MA.D.mole = 0; const sobeE = suave(.40, .48, G) * (1 - suave(.74, .82, G)), mao2 = lerp(.27, lerp(-BESTA.solta, -BESTA.noz, pux) - .02, sobeE);
+    c3.copy(c1).addScaledVector(mira1, mao2).addScaledVector(vb, lerp(BESTA.y - .045, BESTA.y + .03, sobeE)); c3.x -= .015; giraMao(bw.copy(mira1).lerp(t1.set(.6, .3, 0), sobeE), c4.set(.9, lerp(.35, -.3, sobeE), 0), qa); levaMao(MA.E, al * (1 - suave(.86, 1, G)), c3, qa, vp.set(-.7, -.8, .1)); MA.E.mole = 0; }
 
   // baú, fruta, carne, água: a mão esquerda trabalha (as duas quando a direita está livre)
   function mexe(w, u, A, id, tipo, naFP, mi) { const duas = !id || tipo === 'comida' || ['bebe'].includes(A.tipo) && guardado, a = A.a, ax = a.x - o.position.x, az = a.z - o.position.z, cy = Math.cos(o.rotation.y), sy = Math.sin(o.rotation.y), X = ax * cy - az * sy, Z = ax * sy + az * cy, Y = a.y - o.position.y;

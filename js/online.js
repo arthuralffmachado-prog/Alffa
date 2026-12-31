@@ -7,7 +7,7 @@
 //  · Personagem (nível, itens, atributos) é de cada um e volta com ele. Hora, baús e chefes vencidos são do mundo do dono.
 //  · Tudo o que chega dos outros é tratado como dado sem garantia: números conferidos, textos sempre escapados.
 const ONLINE = {
-  MAX: 10, VER: 8, VE: 130, PVP: .45, NOME: 'alffa-nome', MUNDO: 'alffa-mundo',
+  MAX: 10, VER: 9, VE: 130, PVP: .45, NOME: 'alffa-nome', MUNDO: 'alffa-mundo',
   on: false, dono: false, S: null, sala: null, cod: '', eu: '', gente: new Map(), casa: null, op: { dano: false, tele: false }, estado: '', erro: '', abertos: [], recados: [], seq: 0, recibos: {}, lista: [],
 
   /* ---------- ligação ---------- */
@@ -140,7 +140,9 @@ const ONLINE = {
     mata(g, k, xp) { ganhaXP(this.num(xp, 0, 2000, 0)); },
     pega(g, k) { const a = this.porChave?.get(k); if (a && a.est === 'morto') { a.saque = 0; a.pegou = true; a.t = Math.min(a.t, 2); } },
     pvp(g, n, x, z) { if (!this.op.dano || J.morto) return; const de = { x: this.num(x, -1e6, 1e6) / 100, z: this.num(z, -1e6, 1e6) / 100 }; const vivo = !J.morto; recebeGolpe(this.num(n, 0, 400, 0), de); if (vivo && J.morto) UI.aviso(`${g.nome} derrubou você`); },
-    flecha(g, x, y, z, vx, vy, vz) { const v = [x, y, z, vx, vy, vz].map(q => this.num(q, -1e6, 1e6) / 100); if (g.cav !== (CAVERNA.em?.id || '') || Math.hypot(v[0] - J.pos.x, v[2] - J.pos.z) > 90) return; const f = modeloFlecha(), p = new V3(v[0], v[1], v[2]); f.position.copy(p); cena.add(f); J.flechas.push({ f, p, de: new V3(), v: new V3(v[3], v[4], v[5]), t: 9, voa: true, dano: 0, so: true }); },
+    flecha(g, x, y, z, vx, vy, vz, tipo) { const v = [x, y, z, vx, vy, vz].map(q => this.num(q, -1e6, 1e6) / 100); if (g.cav !== (CAVERNA.em?.id || '') || Math.hypot(v[0] - J.pos.x, v[2] - J.pos.z) > 90) return; const f = tipo === 2 ? MAGIA.bola() : tipo === 1 ? modeloVirote() : modeloFlecha(), p = new V3(v[0], v[1], v[2]); f.position.copy(p); cena.add(f); J.flechas.push({ f, p, de: new V3(), v: new V3(v[3], v[4], v[5]), t: 9, voa: true, dano: 0, so: true, luz: tipo === 2 }); },
+    cega(g, k, s) { const a = this.porChave?.get(k); if (a && a.meu) MAGIA.cega(a, this.num(s, 0, 340, 0) / 100); },
+    pulso(g, x, y, z) { const v = [x, y, z].map(q => this.num(q, -1e6, 1e6) / 100); if (g.cav !== this.aqui()) return; const d = Math.hypot(v[0] - J.pos.x, v[2] - J.pos.z); if (d < 90) MAGIA.clarao(v[0], v[1], v[2], d); if (this.op.dano && !J.morto && d < DADOS.itens.cajado.pulso.raio) MAGIA.ofusca(); },
     bau(g, i) { const id = this.todosBaus()[i]; if (id) this.abreLonge(id); },
     fruta(g, x, z) { const f = MUNDO.frutas.find(f => Math.abs(f.x * 10 - x) < 2 && Math.abs(f.z * 10 - z) < 2); if (f) { f.frutos.visible = false; f.volta = 90; } },
     vence(g, i) { const c = CHEFOES.lista[i]; if (!c || c.est === 'morto' && c.a.t < 5 && c.venceuJa) return; const perto = this.aqui() === (c.D.cav || '') && Math.hypot(J.pos.x - c.a.cx, J.pos.z - c.a.cz) < c.D.area.raio + 25; if (perto) { this.calado = true; try { if (c.est === 'morto') { c.est = 'luta'; } CHEFOES.vence(c); } finally { this.calado = false; } } else this.jaMorto(c); if (this.dono) { CHEFOES.reg(c).volta = 1; salva(); } },

@@ -9,7 +9,7 @@ const DADOS = {
     atordoa: 1.3, atordoaChefe: 1.5, devolve: 12, // devolve: estamina ganha na defesa perfeita
     quebra: .95, reduzQuebra: .5,   // guarda quebrada: tempo de desequilíbrio e fração da redução que ainda vale naquele golpe
     // reduz: parte do dano que a guarda segura; gasto: estamina por golpe de 20 de dano (golpe mais forte gasta mais)
-    itens: { espada: { reduz: .80, gasto: 15 }, machado: { reduz: .72, gasto: 18 }, maca: { reduz: .74, gasto: 17 }, tocha: { reduz: .55, gasto: 21 }, arco: { reduz: .35, gasto: 26 }, maos: { reduz: .30, gasto: 26 } } },
+    itens: { espada: { reduz: .80, gasto: 15 }, machado: { reduz: .72, gasto: 18 }, maca: { reduz: .74, gasto: 17 }, tocha: { reduz: .55, gasto: 21 }, arco: { reduz: .35, gasto: 26 }, lanca: { reduz: .70, gasto: 18 }, besta: { reduz: .40, gasto: 25 }, maos: { reduz: .30, gasto: 26 } } },
   // Esquiva: rolamento na direção do movimento, ou passo curto (parado, de costas, na água rasa e em primeira pessoa)
   esquiva: { gasto: 18, recarga: .25, invulDe: .03, invulAte: .36, // segundos sem levar dano, contados do início
     espera: .3,                     // um toque dado cedo demais ainda vale por este tempo
@@ -22,7 +22,7 @@ const DADOS = {
     iguanilo: { nome: 'Iguanilo', rotuloCor: 'Cor das escamas', cores: ['#b8cb7a','#8fb35c','#5f8443','#386553','#41788c','#ad6a3e'] },
     bulldon:  { nome: 'Bulldon',  rotuloCor: 'Cor da pelagem',  cores: ['#efddba','#dbb781','#ab7a4b','#87503a','#6d6f77','#39373a'] }
   },
-  // tipo: corpo | arco | comida
+  // tipo: corpo | arco | magia | comida | trofeu | material | estaca. bate: fração do golpe em que o tiro sai (sem isso, .42)
   itens: {
     espada:  { nome: 'Espada',  tipo: 'corpo', dano: 90, dtipo: 'Corte', tempo: 1.2, alcance: 2.2 },
     machado: { nome: 'Machado', tipo: 'corpo', dano: 85, dtipo: 'Corte', tempo: 1.0, alcance: 2.0 },
@@ -39,7 +39,22 @@ const DADOS = {
       desc: 'Arrancada do Urso-Cinzento Dominante. Ainda parece pesar tanto quanto a pata dele.' },
     // reduz: fração do dano recebido que o couro segura
     couro:   { nome: 'Couro Grutal', tipo: 'trofeu', reduz: .1, efeito: '−10% de todo dano recebido',
-      desc: 'Uma tira da pele do Troll-Grutal, grossa como casca. A lâmina escorrega nela.' }
+      desc: 'Uma tira da pele do Troll-Grutal, grossa como casca. A lâmina escorrega nela.' },
+    lanca:   { nome: 'Lança', tipo: 'corpo', dano: 88, dtipo: 'Perfuração', tempo: 1.5, alcance: 3.1 },
+    besta:   { nome: 'Besta', tipo: 'arco', dano: 80, dtipo: 'Perfuração', tempo: 2.2, velocidade: 68, bate: .16 }, // o resto do tempo é armar a corda de novo
+    // pulso: Pulso Iluminado, no botão de defender. cega: segundos, de perto e na beira do raio; recarga em segundos
+    cajado:  { nome: 'Cajado da Gruta', tipo: 'magia', dano: 64, dtipo: 'Luz', tempo: 1.2, velocidade: 36, bate: .30, pulso: { raio: 9, cega: [3.4, 1.8], recarga: 20 } },
+    estaca:  { nome: 'Estaca de Renascimento', tipo: 'estaca', receita: { madeira: 4, pedra: 3 }, desc: 'Finque no chão e, se cair, você acorda ao lado dela. Dá para recolher e mudar de lugar quantas vezes quiser.' },
+    madeira: { nome: 'Madeira', tipo: 'material', desc: 'Junte galhos caídos ou bata nas árvores com o machado.' },
+    pedra:   { nome: 'Pedra', tipo: 'material', desc: 'Pedrinhas soltas, espalhadas pelo chão.' },
+    // couros: valor em moedas de cada um, para quando houver quem compre
+    'couro-coelho': { nome: 'Couro de Coelho', tipo: 'material', valor: 3 }, 'couro-raposa': { nome: 'Couro de Raposa', tipo: 'material', valor: 12 },
+    'couro-castor': { nome: 'Couro de Castor', tipo: 'material', valor: 14 }, 'couro-cervo': { nome: 'Couro de Cervo', tipo: 'material', valor: 10 },
+    'couro-boi': { nome: 'Couro de Gado', tipo: 'material', valor: 9 }, 'couro-lobo': { nome: 'Couro de Lobo', tipo: 'material', valor: 16 },
+    'couro-cavalo': { nome: 'Couro de Cavalo', tipo: 'material', valor: 18 }, 'couro-lince': { nome: 'Couro de Lince', tipo: 'material', valor: 28 },
+    'couro-alce': { nome: 'Couro de Alce', tipo: 'material', valor: 36 }, 'couro-urso': { nome: 'Couro de Urso', tipo: 'material', valor: 60 },
+    'couro-alfa': { nome: 'Couro do Lobo Alfa', tipo: 'material', valor: 90 }, 'couro-dominante': { nome: 'Couro do Urso Dominante', tipo: 'material', valor: 150 },
+    'couro-corujurso': { nome: 'Couro de Corujurso', tipo: 'material', valor: 220 }, 'couro-troll': { nome: 'Couro de Troll', tipo: 'material', valor: 260 }
   },
   inicio: { itens: { espada: 1, fruta: 3 }, barra: ['espada', 'fruta', null, null], ouro: 0 },
   atributos: [
@@ -118,7 +133,7 @@ const DADOS = {
     { id: 'vigia',  nome: 'Vigia do Norte',      x: 98,   z: -112, r: 17, bau: [101, -107], nomeBau: 'baú da vigia', saque: { fruta: 2, carne: 2, ouro: 18 } },
     { id: 'forte',  nome: 'Forte do Poente',     x: -108, z: -81, r: 19, bau: [-108, -86], nomeBau: 'baú do forte', saque: { carne: 3, ouro: 25 } },
     { id: 'refugio',nome: 'Refúgio do Sul',      x: -94,  z: 107, r: 16, bau: [-91, 104], nomeBau: 'baú do refúgio', saque: { fruta: 5, ouro: 14 } },
-    { id: 'patio',  nome: 'Pátio do Carvalho',   x: 106,  z: 72,  r: 17, bau: [106, 66], nomeBau: 'baú do carvalho', saque: { fruta: 4, ouro: 20 } }
+    { id: 'patio',  nome: 'Pátio do Carvalho',   x: 106,  z: 72,  r: 17, bau: [106, 66], nomeBau: 'baú do carvalho', saque: { lanca: 1, fruta: 4, ouro: 20 } }
   ],
   // Chefões. Cada um vive em sua área e só luta dentro dela. Para criar outro, copie este item e veja o alto de chefoes.js.
   //   base: animal de animais{} que empresta o modelo; escala e pele vão para criaAnimal; vida e dano são os do chefe
@@ -129,7 +144,7 @@ const DADOS = {
     { id: 'alfa', nome: 'Lobo Alfa', titulo: 'Senhor do Covil', base: 'lobo', escala: 1.2, pele: 'alfa', vida: 760, dano: 30, ritmo: [1.16, 1.42], fase2: .6, // ritmo: pressa antes e depois de ficar furioso; fase2: fração da vida em que isso acontece
       area: { nome: 'Covil do Alfa', x: 144, z: -135, raio: 18, entrada: 2.68, pedras: 15 }, golpes: 'lobo',
       especial: { nome: 'Bote na garganta', aviso: .68, primeiro: 6, intervalo: 9, tempo: 2.5, apertos: 4, dano: 120, tonto: 1.1, sobre: -.20 },
-      xp: 350, xpRepetido: .4, recompensas: { ouro: 60, carne: 4, presa: 1 } },
+      xp: 350, xpRepetido: .4, recompensas: { ouro: 60, carne: 4, 'couro-alfa': 1, presa: 1 } },
     { id: 'urso', nome: 'Urso-Cinzento Dominante', titulo: 'Dono do Barranco', base: 'urso', escala: 1.24, pele: 'cinzento', vida: 1650, dano: 35, atordoa: 1.2, // atordoa: segundos tonto depois de uma defesa perfeita
       area: { nome: 'Barranco do Urso', x: -86, z: 197, raio: 21, entrada: 2.58, estilo: 'urso' }, golpes: 'urso',
       // dur: segundos do golpe inteiro (o aviso é a primeira metade); empurra: metros. avanca: passo dado na hora de bater
@@ -139,7 +154,7 @@ const DADOS = {
       // golpe depois de levantar; pulo: altura (m) que o pulo precisa ter na hora do impacto; guarda: fração do dano que a guarda segura
       especial: { nome: 'Esmagamento', aviso: 1.45, primeiro: 5, intervalo: 8, dano: 72, danoBorda: 24, raio: 6.4, queda: 2.2, folga: .9, pulo: .82, guarda: .4, aberto: 1.55 },
       furia: { vida: .5, ritmo: 1.22, intervalo: 6.5 }, // com menos desta fração da vida ele apressa os mesmos golpes
-      xp: 800, xpRepetido: .4, recompensas: { ouro: 140, carne: 6, garra: 1, maca: 1 } },
+      xp: 800, xpRepetido: .4, recompensas: { ouro: 140, carne: 6, 'couro-dominante': 1, garra: 1, maca: 1 } },
     // passo: m/s perto e longe. derruba: chance do Arranhão; raios: círculo de cada um dos três impactos; tonto: segundos desorientado depois de bater em pedra
     { id: 'corujurso', nome: 'Corujurso-Boreal', titulo: 'Senhor do Salão Boreal', base: 'corujurso', escala: 1.45, pele: 'coruja', vida: 3400, dano: 36, atordoa: 1.3, silencio: 'O Salão Boreal está em silêncio',
       area: { nome: 'Salão Boreal', x: 198, z: 444, raio: 27, entrada: -Math.PI / 2, estilo: 'boreal' }, golpes: 'corujurso', passo: [4.4, 9.4],
@@ -150,7 +165,7 @@ const DADOS = {
       escalada: { veloz: 7.5, espia: .55, intervalo: 13 }, // veloz: m/s subindo; espia: segundos parado no alto
       // dano: cada um dos dois arranhões com o jogador no chão; risca e fim: segundos de cada gesto; a bicada do fim mata. tempo: só o anel do botão
       especial: { nome: 'Estraçalhamento', aviso: 1.35, primeiro: 8, intervalo: 13, alcance: 13, veloz: 19, pega: 1.75, sobre: .55, dano: 20, risca: .72, fim: .95, tempo: 2, apertos: 4, longe: 1.35, aberto: 1.7, solto: 1.1 },
-      furia: { vida: .5, ritmo: 1.18, intervalo: 9 }, xp: 1300, xpRepetido: .4, recompensas: { ouro: 240, carne: 7 } },
+      furia: { vida: .5, ritmo: 1.18, intervalo: 9 }, xp: 1300, xpRepetido: .4, recompensas: { ouro: 240, carne: 7, 'couro-corujurso': 1 } },
     // cav: caverna onde ele vive (cavernas.js). A área fica nas coordenadas de dentro (3000 + x, 3000 + z); entrada aponta para o túnel
     { id: 'troll', nome: 'Troll-Grutal', titulo: 'Fome das Profundezas', base: 'troll', escala: 1, vida: 4000, dano: 30, atordoa: 1.5, cav: 'covil-grutal', silencio: 'A caverna está em silêncio',
       resist: { Corte: 'Resistente', Esmagamento: 'Resistente', Chamas: 'Fraco', Luz: 'Fraco' },
@@ -162,7 +177,7 @@ const DADOS = {
       rocha: { dano: 38, dur: 2.6, derruba: 2.2, veloz: 17, queda: 9, raio: .85, mira: .8, guarda: .4, intervalo: 6.5 }, // veloz: m/s; mira: quanto antecipa o rumo do jogador
       especial: { nome: 'Pisão', aviso: 1.35, primeiro: 7, intervalo: 11, dano: 44, danoBorda: 14, raio: 5.6, queda: 2, folga: .9, pulo: .8, guarda: .4, aberto: 1.4 },
       medo: { raio: 5.5, solta: 7.5, furia: 2.6 }, // metros em que a tocha o faz recuar, em que ele se acalma, e o raio depois de irritado
-      furia: { vida: .35, ritmo: 1.22, intervalo: 8 }, xp: 1500, xpRepetido: .4, recompensas: { ouro: 300, carne: 8, couro: 1 } }
+      furia: { vida: .35, ritmo: 1.22, intervalo: 8 }, xp: 1500, xpRepetido: .4, recompensas: { ouro: 300, carne: 8, 'couro-troll': 1, couro: 1 } }
   ],
   rebanhos: [
     ['boi', -9, -13, 5], ['cervo', 25, -20, 5], ['cervo', 60, 20, 4], ['cervo', -80, 30, 4], ['cervo', 50, -140, 4],
@@ -180,6 +195,9 @@ const DADOS = {
     ['Tela no celular','Para jogar na horizontal com a tela maior, trave a rotação do celular em pé e escolha Jogar na horizontal no início, ou Tela na pausa. O jogo vira de lado e ocupa a tela toda.'],
     ['Câmera e som','Use V ou o botão de olho para alternar entre primeira e terceira pessoa. Para ajustar o volume, abra a pausa. A tecla N liga e desliga o som.'],
     ['Combate','Clique ou pressione F para golpear ou disparar. No celular, use o botão de ataque. Mire a cabeça para causar 60% a mais de dano. O arco tem flechas ilimitadas.'],
+    ['Lança, Besta e Cajado','A Lança alcança mais longe que as outras armas de mão, mas demora mais entre um golpe e outro; está no baú do Pátio do Carvalho. A Besta bate mais forte e o virote voa mais rápido que a flecha, mas demora para armar; está no alto da Torre do Vigia, ao lado do cânion. O Cajado da Gruta ilumina em volta, dispara luz e, no botão de defender, solta o Pulso Iluminado, que cega quem estiver perto por até 3,4 segundos (volta em 20 segundos). Ele fica no baú da Caverna do Grutal, que só abre depois de vencer o Troll-Grutal.'],
+    ['Coleta e couros','Pedras e galhos soltos aparecem pelo chão: chegue perto e use E, ou toque no aviso. O machado também tira madeira das árvores. Ao recolher a carne de um animal de pelo você leva o couro dele; cada espécie vale um número de moedas, para quando houver quem compre.'],
+    ['Estaca de Renascimento','No inventário, fabrique com 4 madeiras e 3 pedras. Finque no lugar que quiser (com o botão de ataque, ou pelo inventário) e, se cair, você acorda ali. Para mudar de lugar, chegue perto, recolha e finque de novo, quantas vezes quiser.'],
     ['Bloqueio','Segure o botão direito do mouse, ou R, para manter a guarda. No celular, segure o escudo; arrastando o dedo você também olha em volta. A guarda cobre só a frente: vire a mira para o inimigo. Cada golpe aparado gasta estamina e, sem ela, a guarda quebra. Espada, maça e machado seguram mais; tocha, menos; arco e mãos, bem pouco.'],
     ['Defesa perfeita','Erga a guarda no instante do golpe. Você não perde vida e o inimigo fica atordoado, aberto para o contra-ataque.'],
     ['Agachar','Pressione C, ou toque no botão de agachar, para andar abaixado; repita para levantar. Você fica mais lento e silencioso: cervos e lobos só o percebem na metade da distância. Correr, pular ou esquivar faz você se levantar.'],

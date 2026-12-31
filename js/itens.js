@@ -73,6 +73,7 @@ function matItem(m) { if (m === CM.aco || m === CM.metal || m === CM.couro || m 
 function modeloItem(id) { // empunhadura na origem, ponta para -z
   const g = copiaForma(id, o => FORMAS[id]?.(o));
   if (id === 'tocha') { const c = criaChama(.42, { linguas: 5, fagulhas: 5, halo: 1, sem: 3 }); c.position.set(0, .0, -.47); c.castShadow = false; g.add(c); }
+  if (id === 'cajado') g.add(cristalDaGruta());
   return g;
 }
 function modeloFlecha() { return copiaForma('flecha', o => flechaForma(o, 0, 0, 0, .8)); }

@@ -100,7 +100,7 @@ REGIOES.define('poente', { nome: 'Campos do Abismo', relevo: poenteRelevo,
     { pontos: [[-394, 0], [-408, 26], [-424, 52], [-444, 80], [-450, 108], [-446, 140], [-438, 164], [-424, 192], [-408, 220], [-384, 236], [-354, 246], [-326, 240], [-308, 222], [-303, 202], [-301, 188]] }                                             // volta do sul, até o pouso
   ],
   locais: [
-    { id: 'torre-abismo', nome: 'Torre do Vigia', x: POENTE_TORRE.x, z: POENTE_TORRE.z, r: 11, bau: [POENTE_TORRE.x + 1.2, POENTE_TORRE.z - 2.3], bauAlto: POENTE_TORRE.P, nomeBau: 'baú do vigia', saque: { fruta: 2, ouro: 48 } },
+    { id: 'torre-abismo', nome: 'Torre do Vigia', x: POENTE_TORRE.x, z: POENTE_TORRE.z, r: 11, bau: [POENTE_TORRE.x + 1.2, POENTE_TORRE.z - 2.3], bauAlto: POENTE_TORRE.P, nomeBau: 'baú do vigia', saque: { besta: 1, fruta: 2, ouro: 48 } },
     { id: 'ponte-abismo', nome: 'Ponte do Abismo', x: -472, z: -10, r: 8, y: POENTE_BEIRA, bau: [-470, -16.4], nomeBau: 'baú de quem não voltou', saque: { carne: 2, ouro: 22 } },
     { id: 'posto-fenda', nome: 'Posto da Fenda', x: -452, z: 158, r: 11, bau: [-446.6, 163], nomeBau: 'baú do posto', saque: { fruta: 3, carne: 1, ouro: 18 } } ],
   campos: POENTE_CAMPOS, mata: (x, z) => { const b = borda(x, z); return b < -5 ? 0 : Math.max(poenteBosque(x, z) * 1.5, suave(15, 4, b) * .8, x < -540 ? .35 : .025); },
