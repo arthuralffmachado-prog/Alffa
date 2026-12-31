@@ -3,7 +3,7 @@
 // Campos do Levante (noroeste) e pelo Lago Sem Fim (sul). Contorno: CONTORNO_QU, em terreno.js. Formato: GUIA-REGIOES.md
 
 /* ============================== 1. FORMA ============================== */
-const QU_ALDEIA = { x: 560, z: -124, y: 11.4 }, QU_CARV = { x: 604, z: -334 }, QU_FORNOS = { x: 474, z: 44, y: 9.6 }, QU_LAGO = { x: 640, z: -12, n: 6.2 };
+const QU_ALDEIA = { x: 560, z: -124, y: 11.4 }, QU_CARV = { x: 604, z: -334 }, QU_FORNOS = { x: 474, z: 44, y: 9.6 }, QU_LAGO = { x: 640, z: -12, n: 6.2 }, QU_ARENA = { x: 540, z: -327, y: 16.9, r: 34 }; // a arena do Cervotroz (cervotroz.js)
 const QU_RIB = [[654, -262, 10.6], [640, -232, 10], [628, -204, 9.4], [630, -172, 8.8], [642, -140, 8.2], [646, -104, 7.5], [634, -70, 6.8], [634, -40, 6.2], [637, -22, 6.2]];
 const quMorro = (x, z, cx, cz, r, alto) => { const d = Math.hypot(x - cx, z - cz) + (ruido(x / 14, z / 14) - .5) * r * .3; return d < r ? alto * suave(r, r * .12, d) : 0; };
 function queimadaRelevo(x, z, h) { // lombadas compridas, mais altas ao norte
@@ -11,7 +11,8 @@ function queimadaRelevo(x, z, h) { // lombadas compridas, mais altas ao norte
   y += quMorro(x, z, 500, -190, 60, 8) + quMorro(x, z, 648, -340, 52, 7) + quMorro(x, z, 540, -20, 50, 7) + quMorro(x, z, 600, 62, 40, 4) + quMorro(x, z, 470, -110, 40, 5) + quMorro(x, z, 560, -390, 46, 5);
   y = lerp(y, 4.2 + (h - 3) * .5, suave(436, 356, x) * suave(-96, -66, z) * suave(60, 20, z));                                                       // baixa até as Terras do Lago
   let m = 60, n = 0; for (let i = 1; i < QU_RIB.length; i++) { const [d, t] = distSeg(x, z, QU_RIB[i - 1], QU_RIB[i]); if (d < m) { m = d; n = lerp(QU_RIB[i - 1][2], QU_RIB[i][2], t); } } if (m < 44) y = lerp(n + 1.5 + ruido(x / 8, z / 8) * .8, y, suave(6, 40, m));
-  { const d = Math.hypot(x - QU_LAGO.x, z - QU_LAGO.z); if (d < 62) y = lerp(QU_LAGO.n + 1.6, y, suave(26, 60, d)); } return y; }
+  { const d = Math.hypot(x - QU_LAGO.x, z - QU_LAGO.z); if (d < 62) y = lerp(QU_LAGO.n + 1.6, y, suave(26, 60, d)); }
+  { const d = Math.hypot(x - QU_ARENA.x, z - QU_ARENA.z); if (d < 56) y = lerp(QU_ARENA.y + (ruido(x / 9, z / 9) - .5) * .5 - .5 * suave(20, 0, d), y, suave(34, 56, d)); } return y; }
 const QU_AGUAS = [{ tipo: 'lago', id: 'lago-de-cinza', x: QU_LAGO.x, z: QU_LAGO.z, rx: 26, rz: 19, giro: .5, n: QU_LAGO.n, f: 2.3, sem: 6, irregular: .28, rampa: 3.4 }, { tipo: 'rio', id: 'ribeirao-negro', pontos: QU_RIB.map(([x, z, n], i) => ({ x, z, n, l: 2.3 + i * .12, f: .75 + (i % 3) * .1 })) }];
 const QU_TRILHAS = [
   [[336, -4], [346, -20], [360, -30], [378, -35], [398, -33], [420, -27], [442, -25], [464, -34], [486, -52], [510, -74], [534, -96], [550, -114]],                                      // das Terras do Lago à aldeia
@@ -19,7 +20,7 @@ const QU_TRILHAS = [
   [[541, -238], [556, -262], [574, -284], [588, -304], [597, -322]],                                                                                                                     // ao Gigante Queimado
   [[456, 208], [464, 188], [470, 168], [486, 148], [506, 134], [512, 116], [508, 96], [498, 74], [486, 58], [480, 34], [472, 10], [462, -12], [464, -34]],                              // do Lago Sem Fim, pela carvoaria
   [[568, -116], [584, -92], [598, -64], [602, -36], [600, -8], [592, 18], [574, 40], [548, 56], [522, 66], [498, 74]] ];                                                                  // volta pelo Lago de Cinza
-const QU_LOCAIS = [[QU_ALDEIA.x, QU_ALDEIA.z, 26], [QU_CARV.x, QU_CARV.z, 15], [QU_FORNOS.x, QU_FORNOS.z, 20], [QU_LAGO.x, QU_LAGO.z, 34]];
+const QU_LOCAIS = [[QU_ALDEIA.x, QU_ALDEIA.z, 26], [QU_CARV.x, QU_CARV.z, 15], [QU_FORNOS.x, QU_FORNOS.z, 20], [QU_LAGO.x, QU_LAGO.z, 34], [QU_ARENA.x, QU_ARENA.z, 38]];
 const quLivre = (x, z, f) => distPoligono(x, z, CONTORNO_QU) > 20 && QU_LOCAIS.every(l => Math.hypot(x - l[0], z - l[1]) > l[2] + f) && [...QU_TRILHAS, QU_RIB].every((P, k) => P.every((p, i) => !i || distSeg(x, z, P[i - 1], p)[0] > f + (k === QU_TRILHAS.length ? 4 : 0)));
 const quPontos = (n, sem, f, longe) => { const l = []; for (let k = 0; l.length < n && k < 4000; k++) { const x = 350 + hash(k, sem) * 350, z = -430 + hash(k, sem + 7) * 580; if (quLivre(x, z, f) && l.every(p => Math.hypot(p[0] - x, p[1] - z) > longe)) l.push([Math.round(x * 10) / 10, Math.round(z * 10) / 10]); } return l; };
 const QU_TRONCOS = quPontos(26, 3301, 5, 32), QU_FRUTAS = quPontos(20, 3407, 4, 40).filter(([x, z]) => QU_TRONCOS.every(c => Math.hypot(c[0] - x, c[1] - z) > 9)), QU_FLORES = quPontos(20, 3511, 5, 30).map(([x, z], i) => ({ x, z, r: 6 + hash(i, 4) * 7, denso: .5 + hash(i, 5) * .35, flores: i % 3 ? { cardo: .75, campanula: .25 } : { milefolio: .5, botao: .5 } })); // as primeiras flores depois do fogo
@@ -67,7 +68,7 @@ REGIOES.define('queimada', { nome: 'Mata Queimada', relevo: queimadaRelevo, agua
     { id: 'carvoaria-velha', nome: 'Carvoaria Velha', x: QU_FORNOS.x, z: QU_FORNOS.z, r: 15, y: QU_FORNOS.y, bau: [QU_FORNOS.x + 9.4, QU_FORNOS.z + 3.4], nomeBau: 'baú dos carvoeiros', saque: { carne: 3, ouro: 36 } } ],
   mata: (x, z) => borda(x, z) < -5 ? 0 : 1, flores: QU_FLORES, frutas: QU_FRUTAS,
   clareiras: [{ x: QU_ALDEIA.x, z: QU_ALDEIA.z, r: 24 }, { x: QU_CARV.x, z: QU_CARV.z, r: 13 }, { x: QU_CARV.x + 11, z: QU_CARV.z + 6, r: 6 }, { x: QU_FORNOS.x, z: QU_FORNOS.z, r: 18 }, ...QU_TRONCOS.map(([x, z]) => ({ x, z, r: 2.6 }))],
-  terras: [{ x: QU_ALDEIA.x, z: QU_ALDEIA.z, r: 14 }, { x: QU_FORNOS.x, z: QU_FORNOS.z, r: 13 }, { x: QU_CARV.x, z: QU_CARV.z, r: 7 }],
+  terras: [{ x: QU_ALDEIA.x, z: QU_ALDEIA.z, r: 14 }, { x: QU_FORNOS.x, z: QU_FORNOS.z, r: 13 }, { x: QU_CARV.x, z: QU_CARV.z, r: 7 }, { x: QU_ARENA.x, z: QU_ARENA.z, r: 30 }],
   pedras: (() => { const r = semente(1409), o = []; for (const [x, z, R, n, m] of [[492, -196, 6, 7, 1.7], [512, -178, 5, 5, 1.3], [648, -346, 6, 8, 1.9], [540, -14, 5, 6, 1.6], [472, -112, 5, 5, 1.4], [618, -2, 4, 5, 1.1], [664, -24, 5, 6, 1.4], [562, -388, 5, 6, 1.5], [636, -196, 3, 4, .9], [400, -44, 4, 5, 1.3], [448, -290, 4, 5, 1.4], [600, 64, 4, 5, 1.2], [520, 104, 4, 4, 1.2]]) for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * R; o.push([x + Math.cos(a) * d, z + Math.sin(a) * d, m * (i ? .22 + r() * r() * .7 : 1)]); } return o; })(),
-  rebanhos: [['cervo', 520, -300, 5], ['cervo', 660, 40, 4], ['cervo', 430, 20, 4], ['lobo', 660, -170, 4]],
+  rebanhos: [['cervo', 604, -246, 5], ['cervo', 660, 40, 4], ['cervo', 430, 20, 4], ['lobo', 660, -170, 4]],
   construcoes: QU_OBRAS });

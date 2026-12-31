@@ -54,7 +54,8 @@ const DADOS = {
     'couro-cavalo': { nome: 'Couro de Cavalo', tipo: 'material', valor: 18 }, 'couro-lince': { nome: 'Couro de Lince', tipo: 'material', valor: 28 },
     'couro-alce': { nome: 'Couro de Alce', tipo: 'material', valor: 36 }, 'couro-urso': { nome: 'Couro de Urso', tipo: 'material', valor: 60 },
     'couro-alfa': { nome: 'Couro do Lobo Alfa', tipo: 'material', valor: 90 }, 'couro-dominante': { nome: 'Couro do Urso Dominante', tipo: 'material', valor: 150 },
-    'couro-corujurso': { nome: 'Couro de Corujurso', tipo: 'material', valor: 220 }, 'couro-troll': { nome: 'Couro de Troll', tipo: 'material', valor: 260 }
+    'couro-corujurso': { nome: 'Couro de Corujurso', tipo: 'material', valor: 220 }, 'couro-troll': { nome: 'Couro de Troll', tipo: 'material', valor: 260 },
+    'couro-cervotroz': { nome: 'Couro de Cervotroz', tipo: 'material', valor: 200 }
   },
   inicio: { itens: { espada: 1, fruta: 3 }, barra: ['espada', 'fruta', null, null], ouro: 0 },
   atributos: [
@@ -102,6 +103,7 @@ const DADOS = {
              aviso: 11, calma: 16, territorio: 62, dano: 30, caca: { cervo: 1, boi: .7, raposa: .6 }, descanso: [110, 230],
              patada: { dano: 30, dur: 1.0, empurra: 1.2, alcance: 1.05, avanca: .9, frente: 1.5 }, mordida: { dano: 44, dur: 1.4, empurra: .6, alcance: .95, avanca: 1.7, frente: 1.65 } },
     corujurso: { nome: 'Corujurso-Boreal', peso: 620, vida: 3400, andar: 2, correr: 9, xp: 400, carne: 7, raio: 1.10, altura: 1.6, longo: 1.10, grosso: .54, resist: {} }, // só o chefão usa; roteiro em corujurso.js
+    cervotroz: { nome: 'Cervotroz', peso: 1100, vida: 2600, andar: 2, correr: 12, xp: 400, carne: 8, raio: .95, altura: 1.5, longo: .92, grosso: .40, resist: {} }, // só o chefão usa; roteiro em cervotroz.js
     // só o chefão usa: em pé, alto e largo (bipede). O corpo e os golpes estão em troll.js
     troll: { nome: 'Troll-Grutal', peso: 1400, vida: 4000, andar: 1.6, correr: 3, xp: 400, carne: 8, raio: .95, altura: 3.2, bipede: true, resist: {} }
   },
@@ -177,7 +179,16 @@ const DADOS = {
       rocha: { dano: 38, dur: 2.6, derruba: 2.2, veloz: 17, queda: 9, raio: .85, mira: .8, guarda: .4, intervalo: 6.5 }, // veloz: m/s; mira: quanto antecipa o rumo do jogador
       especial: { nome: 'Pisão', aviso: 1.35, primeiro: 7, intervalo: 11, dano: 44, danoBorda: 14, raio: 5.6, queda: 2, folga: .9, pulo: .8, guarda: .4, aberto: 1.4 },
       medo: { raio: 5.5, solta: 7.5, furia: 2.6 }, // metros em que a tocha o faz recuar, em que ele se acalma, e o raio depois de irritado
-      furia: { vida: .35, ritmo: 1.22, intervalo: 8 }, xp: 1500, xpRepetido: .4, recompensas: { ouro: 300, carne: 8, 'couro-troll': 1, couro: 1 } }
+      furia: { vida: .35, ritmo: 1.22, intervalo: 8 }, xp: 1500, xpRepetido: .4, recompensas: { ouro: 300, carne: 8, 'couro-troll': 1, couro: 1 } },
+    // escala: 2,8 m do chão ao ombro. O lugar da arena, as rochas e os troncos estão em cervotroz.js e regioes/queimada.js (QU_ARENA). derruba: chance da Chifrada; queda: segundos no chão
+    { id: 'cervotroz', nome: 'Cervotroz', titulo: 'Fúria das Cinzas', base: 'cervotroz', escala: 1.942, pele: 'troz', vida: 2600, dano: 26, atordoa: 1.4, silencio: 'A Clareira das Cinzas está em silêncio',
+      area: { nome: 'Clareira das Cinzas', x: 540, z: -327, raio: 34, entrada: 1.82, estilo: 'cinzas' }, golpes: 'cervotroz', passo: [2.6, 7.6],
+      chifrada: { dano: 26, dur: 1.12, empurra: 1.6, alcance: .66, avanca: 1.3, derruba: .20, queda: 1.7 },
+      impacto: { dano: 50, aviso: 1.15, veloz: 17, corrida: 30, alcance: .58, /* só acerta encostando nos chifres */ empurra: 5.5, queda: 2.1, tonto: 3.2, intervalo: 8, aberto: 1.1 },
+      coice: { dano: 34, dur: .98, empurra: 5, alcance: .70, intervalo: 2.2 },
+      // dano: ao ser enganchado; queda: ao bater no chão; chao: segundos caído; sobe e longe: impulso para cima e para a frente (m/s)
+      especial: { nome: 'Arremesso', dur: 1.75, primeiro: 6, intervalo: 13, tempo: 1, avanca: 1.2, raio: 1.55, dano: 20, queda: 32, chao: 2, sobe: 10.5, longe: 2.2, aberto: 1.5 },
+      furia: { vida: .5, ritmo: 1.18, intervalo: 9 }, xp: 1100, xpRepetido: .4, recompensas: { ouro: 190, carne: 8, 'couro-cervotroz': 1 } }
   ],
   rebanhos: [
     ['boi', -9, -13, 5], ['cervo', 25, -20, 5], ['cervo', 60, 20, 4], ['cervo', -80, 30, 4], ['cervo', 50, -140, 4],
@@ -216,6 +227,7 @@ const DADOS = {
     ['Troll-Grutal','Vive no fundo da Caverna do Grutal, nos Campos do Abismo. A pele resiste a corte e a esmagamento, mas queima fácil. Com a tocha na mão, e perto dele, ele cobre o rosto e recua; também evita o clarão que cai do teto. No Agarrão, aperte Sair (ou E, ou o clique) cinco vezes. A Rocha e o Pisão derrubam: esquive, saia da frente ou, no Pisão, pule na hora. Irritado, quase não liga para o fogo.'],
     ['Urso-Cinzento Dominante','A Patada é rápida e empurra; a Mordida demora mais e dói mais. As duas podem ser bloqueadas, mas gastam muita estamina. Quando ele ficar em pé, saia do círculo no chão: o Esmagamento derruba por 2,2 segundos e nenhuma guarda segura. Também vale esquivar, ou pular, bem na hora em que as patas batem.'],
     ['Corujurso-Boreal','Vive no Salão Boreal, as grandes ruínas a leste da Cidadela dos Antigos. O Arranhão às vezes derruba; a Bicada dói mais. No Impacto Bruto ele crava as garras no chão três vezes: saia dos círculos, esquive ou pule na hora. Atraia a Investida contra uma coluna ou um muro e ele fica desorientado. Quando ele ficar em pé e gritar, saia da linha: se o Estraçalhamento pegar, aperte Sair (ou E, ou o clique) quatro vezes antes da bicada. Ele também escala os blocos do salão e salta de lá.'],
+    ['Cervotroz','Vive na Clareira das Cinzas, ao norte da Mata Queimada. A Chifrada é o golpe comum e às vezes derruba; dá para bloquear. Quando ele raspar o chão, saia da linha: o Impacto Veloz atira longe e derruba. Atraia-o contra uma das duas rochas, ou um tronco, e ele fica desorientado. Não fique atrás dele, por causa do Coice. No Arremesso ele baixa a cabeça até o chão: saia do círculo ou esquive, porque a guarda não segura.'],
     ['Castores','Vivem em família na beira de rios e lagos e passam o dia entre a terra e a água. Comem frutas e roem o tronco das árvores, sem derrubá-las: procure a madeira clara perto do chão. Se você chegar perto, eles correm para a água, batem a cauda e mergulham. Vá agachado.'],
     ['Itens','Use E ou toque no aviso perto de baús e objetos. Abra o inventário com I, escolha um item e selecione um dos quatro espaços. Use 1 a 4 ou a roda do mouse para trocar de item.'],
     ['Sobrevivência','Coma frutas e carne. Beba no rio a oeste. Segure C ou o botão de mergulho em água funda e solte para subir. Sem comida, água ou ar, você perde vida.'],
