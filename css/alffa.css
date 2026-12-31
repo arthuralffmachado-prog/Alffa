@@ -136,3 +136,8 @@ h1{display:none}#criar{margin:0 calc(16px + var(--sr)) 0 auto;width:40cqw;justif
 @container palco (min-width:701px) and (min-height:481px){#acao{grid-template-columns:1fr 1fr}#acao .ouro,#acao #continuar,#acao #bGirar,#inicioAviso{grid-column:1/-1}}
 @container palco (max-width:700px) and (orientation:portrait){#acao #bGirar{grid-column:1/-1}}
 #pulso{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);padding:3px 12px;border-radius:12px;background:#07141899;color:#a9c4cb;font-size:13px;pointer-events:none}#pulso.pronto{color:#8fe9ff}.toque #pulso{display:none}#pulso[hidden]{display:none}#bBloq.conta svg{opacity:.25}#bBloq.conta::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:700;color:#8fe9ff}#ofusca{position:absolute;inset:0;background:#eefcff;opacity:0;pointer-events:none;z-index:3}#ofusca.on{animation:ofusca 2.8s ease-out}@keyframes ofusca{0%,30%{opacity:.96}100%{opacity:0}}
+
+/* mapa das duas terras e o nome da terra na tela */
+.terras{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}.terras button{text-align:center}
+#faixa.terra{gap:6px;padding:24px 12px}#faixa.terra strong{font-size:clamp(34px,6.4cqw,66px);letter-spacing:.09em}#faixa.terra span{font-size:20px;color:#e8dcc0}#faixa.terra strong::after{content:'';display:block;height:2px;margin:8px auto 0;width:min(320px,60cqw);background:linear-gradient(90deg,transparent,#e6c178,transparent)}
+@container palco (max-height:480px) and (orientation:landscape){#faixa.terra{padding:10px;top:24%}#faixa.terra span{font-size:16px}}

@@ -1,16 +1,16 @@
 // ALFFA · regiões em volta da área central. Cada arquivo de js/regioes/ chama REGIOES.define(id, dados) e o resto (terreno, mata, água,
 // mapa, baús, animais) sai desses dados. Formato completo e exemplos: GUIA-REGIOES.md. Aqui ficam a divisão do mundo, as consultas e as peças de construção.
-const REGIOES = { ordem: ['norte', 'leste', 'sul', 'oeste', 'nordeste', 'planalto', 'poente', 'sudoeste', 'sudeste', 'brejo', 'queimada'], lista: [], por: {}, obras: [],
+const REGIOES = { ordem: ['norte', 'leste', 'sul', 'oeste', 'nordeste', 'planalto', 'poente', 'sudoeste', 'sudeste', 'brejo', 'queimada', 'vastas'], lista: [], por: {}, obras: [],
   define(id, r) { r.id = id; if (r.carvalhos) r.clareiras = [...r.clareiras || [], ...r.carvalhos.map(([x, z, h]) => ({ x, z, r: h * .62 }))]; this.por[id] = r; this.lista[this.ordem.indexOf(id)] = r; for (const l of r.locais || []) DADOS.locais.push(l); for (const o of r.construcoes || []) this.obras.push({ ...o, regiao: id }); },
 
   /* ---------- divisão do mundo: diagonais onduladas, com 44 m de mistura entre vizinhas ---------- */
-  w: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  pesos(x, z) { const w = this.w, q = (ruido(x / 60 + 11, z / 60 + 3) - .5) * 50, v = [-z + q, x - q, z + q, -x - q]; let s = 0; for (let i = 0; i < 4; i++) { let m = -1e9; for (let j = 0; j < 4; j++) if (j !== i && v[j] > m) m = v[j]; w[i] = suave(-22, 22, v[i] - m); s += w[i]; } for (let i = 0; i < 4; i++) w[i] /= s; const n = w[4] = this.nordeste(x, z); if (n > 0) for (let i = 0; i < 4; i++) w[i] *= 1 - n; const p = w[5] = noPlanalto(x, z); if (p > 0) for (let i = 0; i < 5; i++) w[i] *= 1 - p; const o = w[6] = this.poente(x, z); if (o > 0) for (let i = 0; i < 6; i++) w[i] *= 1 - o; const d = w[7] = naSudoeste(x, z); if (d > 0) for (let i = 0; i < 7; i++) w[i] *= 1 - d; const e = w[8] = naSudeste(x, z); if (e > 0) for (let i = 0; i < 8; i++) w[i] *= 1 - e; const b = w[9] = naBrejo(x, z); if (b > 0) for (let i = 0; i < 9; i++) w[i] *= 1 - b; const c = w[10] = naQueimada(x, z); if (c > 0) for (let i = 0; i < 10; i++) w[i] *= 1 - c; return w; }, // o Planalto entra por cima, do alto da escarpa para o sul (terreno.js)
+  w: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  pesos(x, z) { const w = this.w, q = (ruido(x / 60 + 11, z / 60 + 3) - .5) * 50, v = [-z + q, x - q, z + q, -x - q]; let s = 0; for (let i = 0; i < 4; i++) { let m = -1e9; for (let j = 0; j < 4; j++) if (j !== i && v[j] > m) m = v[j]; w[i] = suave(-22, 22, v[i] - m); s += w[i]; } for (let i = 0; i < 4; i++) w[i] /= s; const n = w[4] = this.nordeste(x, z); if (n > 0) for (let i = 0; i < 4; i++) w[i] *= 1 - n; const p = w[5] = noPlanalto(x, z); if (p > 0) for (let i = 0; i < 5; i++) w[i] *= 1 - p; const o = w[6] = this.poente(x, z); if (o > 0) for (let i = 0; i < 6; i++) w[i] *= 1 - o; const d = w[7] = naSudoeste(x, z); if (d > 0) for (let i = 0; i < 7; i++) w[i] *= 1 - d; const e = w[8] = naSudeste(x, z); if (e > 0) for (let i = 0; i < 8; i++) w[i] *= 1 - e; const b = w[9] = naBrejo(x, z); if (b > 0) for (let i = 0; i < 9; i++) w[i] *= 1 - b; const c = w[10] = naQueimada(x, z); if (c > 0) for (let i = 0; i < 10; i++) w[i] *= 1 - c; const V = w[11] = naVastas(x, z); if (V > 0) for (let i = 0; i < 11; i++) w[i] *= 1 - V; return w; }, // o Planalto entra por cima, do alto da escarpa para o sul (terreno.js)
   // o Nordeste fica além da serra do Covil: entra por cima das outras, só depois das duas passagens (x 114 ao norte, z -161 a leste)
   nordeste(x, z) { return x < 110 || z > -155 ? 0 : suave(-14, 16, Math.min(x - 128 - 14 * suave(-280, -292, z), -z - 175, (x - z - 400) * .7)); },
   // os Campos do Abismo ficam além da antiga serra do oeste: a oeste das Colinas do Poente e, ao norte e ao sul, atrás das duas passagens dos cantos
   poente(x, z) { return x > -205 ? 0 : Math.max(suave(-352, -376, x), suave(-176, -206, z) * suave(-212, -238, x), suave(222, 246, z) * suave(-292, -332, x)); },
-  em(x, z) { if (Math.max(Math.abs(x), Math.abs(z)) <= CENTRO + 12) return 'centro'; const w = this.pesos(x, z); let m = 0; for (let i = 1; i < 11; i++) if (w[i] > w[m]) m = i; return this.ordem[m]; },
+  em(x, z) { if (Math.max(Math.abs(x), Math.abs(z)) <= CENTRO + 12) return 'centro'; const w = this.pesos(x, z); let m = 0; for (let i = 1; i < 12; i++) if (w[i] > w[m]) m = i; return this.ordem[m]; },
 
   /* ---------- consultas (usadas ao plantar cada pedaço, não a cada quadro) ---------- */
   // campos perto de um quadrado de lado S com canto em x0, z0
@@ -18,7 +18,7 @@ const REGIOES = { ordem: ['norte', 'leste', 'sul', 'oeste', 'nordeste', 'planalt
   // quanto o ponto está dentro do campo (0 a 1), com a borda recortada pela mata
   noCampo(c, x, z) { if (c.forma) return c.forma(x, z); /* campo que não é elipse */ const dx = x - c.x, dz = z - c.z, a = Math.cos(c.giro), b = Math.sin(c.giro), q = Math.hypot((dx * a + dz * b) / c.rx, (dz * a - dx * b) / c.rz) + (ruido(x / 14 + 2, z / 14 + 60) - .5) * .5; return suave(1.04, .84, q); },
   campo(x, z, L = this.camposEm(x, z, 0)) { let m = 0, melhor = null; for (const c of L) { const v = this.noCampo(c, x, z); if (v > m) { m = v; melhor = c; } } this.qualCampo = melhor; return m; },
-  mata(x, z) { const w = this.pesos(x, z); let d = 0; for (let i = 0; i < 11; i++) if (w[i] > 0) { const m = this.lista[i]?.mata ?? 1; d += w[i] * (typeof m === 'function' ? m(x, z) : m); } return d; },
+  mata(x, z) { const w = this.pesos(x, z); let d = 0; for (let i = 0; i < 12; i++) if (w[i] > 0) { const m = this.lista[i]?.mata ?? 1; d += w[i] * (typeof m === 'function' ? m(x, z) : m); } return d; },
   limpo(x, z, f = 0) { return this.lista.some(r => (r.clareiras || []).some(c => Math.hypot(x - c.x, z - c.z) < c.r + f)); },
   // espécie de flor sorteada por peso: { margarida: .6, botao: .4 }
   sorteia(esp, r) { let s = 0; for (const k in esp) s += esp[k]; r *= s; for (const k in esp) if ((r -= esp[k]) <= 0) return FLORES.indexOf(k); return 0; } };

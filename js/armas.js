@@ -56,4 +56,5 @@ Object.assign(EMPUNHA, { lanca: { x: -.25, z: 0 }, cajado: { x: -.25, z: 0 }, es
 const I_NOVOS = {
   lanca: '<path d="M3 21L15.500 8.500M14 7l5-5 1 1-1 1 3 0-5 6z"/><path d="M12 9l3 3M5 21l-2-2"/>', besta: '<path d="M4 20L18 6M6.500 20.500l-3-3"/><path d="M9 3c6 0 12 6 12 12M9 3l3 9 9 3M18 6l3-3"/><path d="M10 14l3 3"/>',
   cajado: '<path d="M4 21L14.500 9.500"/><path d="M17.500 3l3 3-1 4-4 1-2.500-3 .500-4z"/><path d="M12 9c-1-3 0-5 2-7M15 12c3 1 5 0 7-2M18 1v-0M22.500 4.500h.500"/>', estaca: '<path d="M12 3v13l-1.500 5h3L12 16M6 8h12M10 7l4 2.500M14 7l-4 2.500"/><path d="M5 21h3M16 21h3"/>',
+  pena: '<path d="M4 21L17 6"/><path d="M20 3c1 6-2 11-8 13l-4 0 0-4C10 6 14 3 20 3z"/><path d="M11 13l0-4M14 10l4 0"/>',
   madeira: '<path d="M4 14L16 5l4 4L8 19z"/><path d="M4 14c-2 1-1 5 1 5.500 1 .500 2 .200 3-.500M12 8l3-5M9 15l7-6"/>', pedra: '<path d="M3 17l3-8 6-3 7 3 2 7-5 4H7zM6 9l5 4 8-4M11 13l1 7"/>', pele: '<path d="M8 3l4 3 4-3 1 4 4 1-2 5 2 5-4 1-2 3-3-2-3 2-2-3-4-1 2-5-2-5 4-1z"/><path d="M10 10l1 1M14 10l1 1M12 14v2"/>' };

@@ -55,7 +55,8 @@ const DADOS = {
     'couro-alce': { nome: 'Couro de Alce', tipo: 'material', valor: 36 }, 'couro-urso': { nome: 'Couro de Urso', tipo: 'material', valor: 60 },
     'couro-alfa': { nome: 'Couro do Lobo Alfa', tipo: 'material', valor: 90 }, 'couro-dominante': { nome: 'Couro do Urso Dominante', tipo: 'material', valor: 150 },
     'couro-corujurso': { nome: 'Couro de Corujurso', tipo: 'material', valor: 220 }, 'couro-troll': { nome: 'Couro de Troll', tipo: 'material', valor: 260 },
-    'couro-cervotroz': { nome: 'Couro de Cervotroz', tipo: 'material', valor: 200 }
+    'couro-cervotroz': { nome: 'Couro de Cervotroz', tipo: 'material', valor: 200 },
+    'couro-esquilo': { nome: 'Pele de Esquilo', tipo: 'material', valor: 3 }, pena: { nome: 'Pena', tipo: 'material', valor: 1, desc: 'Pena de pardal, leve e parda.' }
   },
   inicio: { itens: { espada: 1, fruta: 3 }, barra: ['espada', 'fruta', null, null], ouro: 0 },
   atributos: [
@@ -86,11 +87,14 @@ const DADOS = {
     peru:  { nome: 'Peru-selvagem', peso: 7, vida: 55, andar: .55, correr: 5.6, xp: 14, carne: 1, raio: .42, altura: .66, resist: {}, ave: true },
     // Raposa e cavalo: o comportamento está em fauna.js e cavalo.js (por isso bravo: true). medo: metros em que a raposa foge do jogador; caca: o que ela come
     raposa: { nome: 'Raposa-vermelha', peso: 7, vida: 60, andar: 1.0, correr: 7.8, xp: 22, carne: 1, raio: .32, altura: .40, resist: {}, bravo: true, medo: 21, vira: 9, vau: .22, larg: .14,
-             caca: { ganso: .50, peru: .45, corvo: .28, coelho: .50 }, descanso: [120, 230] }, // caca: chance de o bote dar certo; descanso: segundos entre uma caçada e outra (vale para todas)
+             caca: { ganso: .50, peru: .45, corvo: .28, coelho: .50, pardal: .34, esquilo: .42 }, descanso: [120, 230] }, // caca: chance de o bote dar certo; descanso: segundos entre uma caçada e outra (vale para todas)
     // Lince, coelho e truta: comportamento em bichos.js. paciencia: segundos de perseguição até o lince se virar; bote: metros do salto; dano: de cada arranhão
     lince: { nome: 'Lince', peso: 24, vida: 140, andar: 1.05, correr: 9.2, xp: 60, carne: 2, raio: .42, altura: .62, resist: {}, bravo: true, medo: 20, vira: 9, vau: .32, larg: .2,
-             dano: 16, paciencia: 2.6, bote: 4.4, caca: { ganso: .62, peru: .58, corvo: .36, coelho: .66 }, descanso: [90, 200] },
+             dano: 16, paciencia: 2.6, bote: 4.4, caca: { ganso: .62, peru: .58, corvo: .36, coelho: .66, pardal: .44, esquilo: .56 }, descanso: [90, 200] },
     coelho: { nome: 'Coelho', peso: 2, vida: 22, andar: 1.5, correr: 8.4, xp: 8, carne: 1, raio: .22, altura: .24, resist: {}, bravo: true, medo: 10, vira: 12, vau: .1, larg: .1 },
+    // Esquilo: comportamento em esquilo.js; cai: abatido no tronco, despenca. Pardal: solta: o que deixa no lugar da carne
+    esquilo: { nome: 'Esquilo-cinza', peso: .6, vida: 14, andar: 1.1, correr: 6.6, xp: 6, carne: 1, raio: .16, altura: .20, resist: {}, bravo: true, cai: true, medo: 8.5, vira: 14, vau: .06, larg: .07 },
+    pardal: { nome: 'Pardal', peso: .03, vida: 5, andar: .35, correr: 1.2, xp: 3, carne: 1, solta: 'pena', raio: .12, altura: .14, resist: {}, ave: true },
     truta: { nome: 'Truta', peso: 1.5, vida: 16, andar: .45, correr: 3.6, xp: 8, carne: 1, raio: .22, altura: .10, resist: {}, bravo: true, peixe: true },
     // Castor: comportamento em castor.js. medo: metros em que foge para a água; nado: velocidade na água; vau alto: entra em qualquer fundo
     castor: { nome: 'Castor', peso: 22, vida: 95, andar: .75, correr: 4.2, nado: 2.4, xp: 22, carne: 2, raio: .38, altura: .42, resist: {}, bravo: true, medo: 11, vira: 6, vau: 99, larg: .22 },
@@ -221,6 +225,7 @@ const DADOS = {
     ['Ursos-cinzentos','Vivem sozinhos, espalhados por quase todas as regiões, em várias cores. Comem fruta e caçam cervos, bois e raposas. Se você chegar perto, o urso fica em pé e ruge: afaste-se devagar e ele o deixa em paz. Perto da comida ele se irrita de mais longe.'],
     ['Raposas','A raposa-vermelha é arisca e foge de longe. Agachado você chega mais perto. Ela espreita gansos, perus e corvos, e também coelhos; os lobos correm atrás dela.'],
     ['Linces','O lince vive sozinho na mata fechada e some antes de você chegar perto. Se você correr atrás dele, ou o encurralar, ele se vira e ataca com arranhões. Deixe-o ir e ele o deixa em paz.'],
+    ['Pardais e esquilos','Os pardais vivem em bandos de 2 a 14 perto de ruínas e campos, e cada um deixa uma pena. O esquilo-cinza anda sozinho ou em dupla: cisca no chão e, assustado, sobe na árvore mais próxima e se esconde do outro lado do tronco. Raposas e linces caçam os dois.'],
     ['Coelhos e trutas','Os coelhos pastam em bandos e fogem em zigue-zague; chegue agachado. As trutas nadam em cardume em rios e lagos: use o arco da margem, ou nade até elas. A truta ferida boia, e dá para recolher a carne.'],
     ['Chefões','Cada chefão vive numa área própria, marcada no mapa, e não sai dela. A luta começa quando você entra; se fugir, ele recupera a vida. Depois de vencê-lo, entre na arena e toque em Lutar Novamente (ou E) para enfrentá-lo outra vez. Ataque quando ele terminar o golpe e ficar ofegante.'],
     ['Lobo Alfa','As mordidas podem ser bloqueadas; o Bote na garganta, dos olhos acesos, só pode ser evitado saindo da frente ou esquivando na hora do salto. Se ele o derrubar, aperte Sair (ou E, ou o clique) quatro vezes antes que o tempo acabe.'],
