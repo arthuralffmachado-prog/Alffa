@@ -56,6 +56,8 @@ const DADOS = {
     'couro-alfa': { nome: 'Couro do Lobo Alfa', tipo: 'material', valor: 90 }, 'couro-dominante': { nome: 'Couro do Urso Dominante', tipo: 'material', valor: 150 },
     'couro-corujurso': { nome: 'Couro de Corujurso', tipo: 'material', valor: 220 }, 'couro-troll': { nome: 'Couro de Troll', tipo: 'material', valor: 260 },
     'couro-cervotroz': { nome: 'Couro de Cervotroz', tipo: 'material', valor: 200 },
+    'couro-bisao': { nome: 'Couro de Bisão', tipo: 'material', valor: 48 }, 'couro-lebre': { nome: 'Pele de Lebre', tipo: 'material', valor: 4 }, 'couro-coiote': { nome: 'Couro de Coiote', tipo: 'material', valor: 13 },
+    'couro-antilocapra': { nome: 'Couro de Antilocapra', tipo: 'material', valor: 20 }, 'couro-puma': { nome: 'Couro de Puma', tipo: 'material', valor: 42 },
     'couro-esquilo': { nome: 'Pele de Esquilo', tipo: 'material', valor: 3 }, pena: { nome: 'Pena', tipo: 'material', valor: 1, desc: 'Pena de pardal, leve e parda.' }
   },
   inicio: { itens: { espada: 1, fruta: 3 }, barra: ['espada', 'fruta', null, null], ouro: 0 },
@@ -95,6 +97,18 @@ const DADOS = {
     // Esquilo: comportamento em esquilo.js; cai: abatido no tronco, despenca. Pardal: solta: o que deixa no lugar da carne
     esquilo: { nome: 'Esquilo-cinza', peso: .6, vida: 14, andar: 1.1, correr: 6.6, xp: 6, carne: 1, raio: .16, altura: .20, resist: {}, bravo: true, cai: true, medo: 8.5, vira: 14, vau: .06, larg: .07 },
     pardal: { nome: 'Pardal', peso: .03, vida: 5, andar: .35, correr: 1.2, xp: 3, carne: 1, solta: 'pena', raio: .12, altura: .14, resist: {}, ave: true },
+    // Bichos das Terras Vastas: comportamento em campeiros.js. espalha: metros em que o grupo nasce; femea: o que muda nela
+    bisao: { nome: 'Bisão macho', peso: 900, vida: 1200, andar: .85, correr: 10.2, xp: 190, carne: 7, raio: 1.05, altura: 1.75, longo: 1.05, grosso: .50, resist: {}, bravo: true, larg: .6, vau: .9, vira: 2.8, espalha: 34,
+             dano: 48, queda: 1.8, aviso: 11, calma: 24, territorio: 75, femea: { nome: 'Bisão fêmea', peso: 480, vida: 800, xp: 120, carne: 5, raio: .85, altura: 1.4, longo: .85, grosso: .38, correr: 9.4, aviso: 9, larg: .5 } },
+    lebre: { nome: 'Lebre', peso: 4, vida: 30, andar: 1.7, correr: 12.6, xp: 12, carne: 1, raio: .24, altura: .34, resist: {}, bravo: true, medo: 24, vira: 13, vau: .12, larg: .12 },
+    // medo: a quantos metros ele foge; paciencia: segundos de perseguição até o grupo se virar; fome: de quanto em quanto tempo (s) ela volta; visao: de onde o grupo faminto parte para cima
+    coiote: { nome: 'Coiote', peso: 15, vida: 160, andar: 1.15, correr: 10.8, xp: 48, carne: 1, raio: .42, altura: .60, resist: {}, bravo: true, medo: 21, vira: 9, vau: .3, larg: .18,
+             dano: 15, recarga: 2.0, paciencia: 3, territorio: 90, visao: 24, fome: [240, 420], caca: { lebre: .55, pardal: .40 }, descanso: [70, 150] },
+    antilocapra: { nome: 'Antilocapra macho', peso: 55, vida: 200, andar: 1.25, correr: 15.5, xp: 45, carne: 3, raio: .55, altura: 1.15, longo: .5, grosso: .2, resist: {}, bravo: true, medo: 27, vira: 6, vau: .4, larg: .3, espalha: 20, femea: { nome: 'Antilocapra fêmea', peso: 45 } },
+    // arranca: a quantos metros da presa ele dispara. atraca: o Atracamento, pelas costas
+    puma:  { nome: 'Puma', peso: 70, vida: 260, andar: 1.2, correr: 12.4, xp: 130, carne: 3, raio: .52, altura: .78, longo: .5, grosso: .2, resist: {}, bravo: true, vira: 9, vau: .5, larg: .25,
+             dano: 26, visao: 34, territorio: 130, bote: 5.2, arranca: 11, caca: { antilocapra: .55, cavalo: .35 }, descanso: [120, 260],
+             atraca: { dano: 125, apertos: 3, tempo: 3.2, alcance: 6.5, intervalo: 9, atras: .50, sobe: .26 } },
     truta: { nome: 'Truta', peso: 1.5, vida: 16, andar: .45, correr: 3.6, xp: 8, carne: 1, raio: .22, altura: .10, resist: {}, bravo: true, peixe: true },
     // Castor: comportamento em castor.js. medo: metros em que foge para a água; nado: velocidade na água; vau alto: entra em qualquer fundo
     castor: { nome: 'Castor', peso: 22, vida: 95, andar: .75, correr: 4.2, nado: 2.4, xp: 22, carne: 2, raio: .38, altura: .42, resist: {}, bravo: true, medo: 11, vira: 6, vau: 99, larg: .22 },
@@ -226,6 +240,9 @@ const DADOS = {
     ['Raposas','A raposa-vermelha é arisca e foge de longe. Agachado você chega mais perto. Ela espreita gansos, perus e corvos, e também coelhos; os lobos correm atrás dela.'],
     ['Linces','O lince vive sozinho na mata fechada e some antes de você chegar perto. Se você correr atrás dele, ou o encurralar, ele se vira e ataca com arranhões. Deixe-o ir e ele o deixa em paz.'],
     ['Pardais e esquilos','Os pardais vivem em bandos de 2 a 14 perto de ruínas e campos, e cada um deixa uma pena. O esquilo-cinza anda sozinho ou em dupla: cisca no chão e, assustado, sobe na árvore mais próxima e se esconde do outro lado do tronco. Raposas e linces caçam os dois.'],
+    ['Bisões','Vivem nas Terras Vastas, em manadas com um só macho. Se você chegar perto demais, as fêmeas correm para trás dele, e ele abaixa a cabeça, cava o chão e investe. A cabeçada derruba: saia de lado na última hora, ou bloqueie.'],
+    ['Pumas','O puma ataca assim que o vê e procura as suas costas. Não o perca de vista: por trás ele salta e se agarra em você. Aperte Sair (ou E, ou o clique) três vezes em 3,2 segundos, ou ele morde o pescoço. De frente ele arranha, e dá para bloquear.'],
+    ['Coiotes, lebres e antilocapras','O coiote foge, mas não o persiga: o grupo se vira contra você. Com fome, ele ataca. Come lebres, pardais e bichos mortos. A lebre e a antilocapra fogem de longe e quase nada as alcança: use o arco, chegue agachado ou vá a cavalo.'],
     ['Coelhos e trutas','Os coelhos pastam em bandos e fogem em zigue-zague; chegue agachado. As trutas nadam em cardume em rios e lagos: use o arco da margem, ou nade até elas. A truta ferida boia, e dá para recolher a carne.'],
     ['Chefões','Cada chefão vive numa área própria, marcada no mapa, e não sai dela. A luta começa quando você entra; se fugir, ele recupera a vida. Depois de vencê-lo, entre na arena e toque em Lutar Novamente (ou E) para enfrentá-lo outra vez. Ataque quando ele terminar o golpe e ficar ofegante.'],
     ['Lobo Alfa','As mordidas podem ser bloqueadas; o Bote na garganta, dos olhos acesos, só pode ser evitado saindo da frente ou esquivando na hora do salto. Se ele o derrubar, aperte Sair (ou E, ou o clique) quatro vezes antes que o tempo acabe.'],

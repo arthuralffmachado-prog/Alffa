@@ -42,8 +42,7 @@ const VASTAS = {
 
 /* ---------- relevo ---------- */
 const VA_LAGO = { x: -938, z: 268, n: 7.2 }, VA_POCA = { x: -1262, z: -262, n: 8.4 }, VA_ALTA = { x: -1572, z: 420, n: 44.5 };
-const VA_BOSQUES = [[-880, -330, 34], [-1168, -372, 30], [-900, 470, 40], [-1040, 560, 32], [-1302, 330, 26], [-1290, -396, 30], [-1500, -330, 38], [-1610, 80, 26], [-1520, 560, 36], [-1318, 560, 28], [-960, 60, 20]];
-const vaBosque = (x, z) => { let m = 0; for (const [a, b, r] of VA_BOSQUES) { const d = Math.hypot(x - a, z - b); if (d < r + 16) m = Math.max(m, suave(r + 3, r - 7, d + (ruido(x / 12, z / 12 + 31) - .5) * 14)); } return m; };
+// Terra sem árvore nenhuma: só campo, flores e pedra. Os bichos dela estão em campeiros.js
 function vastasRelevo(x, z, h) { // ondas compridas, de 150 a 200 m, com colinas largas: longe se vê a próxima crista
   let y = 7.5 + h * .45 + 13 * (ruido(x / 172 + 3.3, z / 172 + 8.1) - .28) + 5.5 * (ruido(x / 74 + 1.7, z / 74 + 4.2) - .4) + 1.6 * ruido(x / 31, z / 31 + 2);
   const m = (a, b, r, q) => { const d = Math.hypot(x - a, z - b); if (d < r) y += q * suave(r, r * .06, d); }; m(-1236, -118, 74, 12); m(-1296, 196, 62, 8); m(-884, -196, 70, 9); m(-986, 430, 80, 9); m(-1180, 60, 60, 5);
@@ -55,14 +54,13 @@ function vastasRelevo(x, z, h) { // ondas compridas, de 150 a 200 m, com colinas
 const vastasMontes = (b, x, z) => x > -536 || x < -850 ? 0 : suave(-5, -40, b) * (30 + 52 * ruido(x / 34, z / 34) + 26 * Math.abs(ruido(x / 15 + 4, z / 15) - .5) + 13 * Math.abs(ruido(x / 6.5, z / 6.5 + 9) - .5)) * suave(-850, -790, x) * suave(-536, -580, x) * suave(150, 70, Math.abs(z + 28));
 
 /* ---------- campos ---------- */
-const vastasCampo = (x, z) => suave(6, 16, borda(x, z) + (ruido(x / 13 + 2, z / 13 + 60) - .5) * 14) * suave(-772, -800, x + (ruido(x / 11, z / 11 + 8) - .5) * 14) * (1 - vaBosque(x, z)) * (CANION.nu(x, z) > -1.5 ? 0 : 1);
+const vastasCampo = (x, z) => suave(6, 16, borda(x, z) + (ruido(x / 13 + 2, z / 13 + 60) - .5) * 14) * suave(-772, -800, x + (ruido(x / 11, z / 11 + 8) - .5) * 14) * (CANION.nu(x, z) > -1.5 ? 0 : 1);
 const VA_CAMPOS = [ // manchas de flor: [x, z, rx, rz, giro, capim, flores]
   [-860, -40, 40, 30, .2, 1.1, { margarida: .5, botao: .4, papoula: .1 }], [-930, -130, 44, 32, .5, 1.3, { campanula: .6, milefolio: .4 }], [-1000, 150, 38, 46, 0, 1.4, { cardo: .35, milefolio: .5, margarida: .15 }], [-1190, -30, 42, 34, -.3, 1.2, { papoula: .4, botao: .35, margarida: .25 }],
   [-1300, -60, 40, 48, .1, 1.45, { milefolio: .55, cardo: .3, campanula: .15 }], [-1180, 250, 48, 34, .3, 1.25, { botao: .6, margarida: .4 }], [-960, -330, 50, 36, -.2, 1.35, { margarida: .45, campanula: .4, botao: .15 }], [-1210, -300, 40, 40, 0, 1.2, { papoula: .35, milefolio: .45, botao: .2 }],
   [-1500, -190, 46, 40, .4, 1.1, { cardo: .45, milefolio: .4, campanula: .15 }], [-1490, 280, 44, 50, 0, 1.2, { campanula: .55, botao: .3, margarida: .15 }], [-1090, 420, 46, 36, .2, 1.4, { margarida: .5, milefolio: .3, papoula: .2 }], [-1300, 470, 40, 44, .3, 1.3, { botao: .45, cardo: .35, campanula: .2 }]
 ].map(([x, z, rx, rz, giro, capim, flores]) => ({ x, z, rx, rz, giro, capim, denso: .95, fartura: 1.5, flores }));
 VA_CAMPOS.push({ x: -1230, z: 120, rx: 480, rz: 600, forma: vastasCampo, capim: 1.24, denso: .42, fartura: 1.2, flores: { margarida: .30, milefolio: .28, botao: .18, campanula: .10, cardo: .10, papoula: .04 } });
-const VA_CARVALHOS = [[-846, 60, 17, 0, .4], [-1010, -210, 19, 1, 2.2], [-1004, 330, 18, 2, 4.0], [-1262, 90, 20, 0, 5.1], [-1180, -190, 17, 1, 1.1], [-1470, 40, 18, 2, 3.0], [-1590, -210, 19, 0, .9], [-1480, 470, 18, 1, 2.6], [-1130, 520, 17, 2, 5.6]];
 
 /* ---------- fundo dos cânions: blocos caídos das paredes; e pedras soltas pelo campo ---------- */
 const VA_PEDRAS = (() => { const l = []; for (const f of VASTAS.fendas) for (let z = f.INI + 40; z < f.FIM - 30; z += 3.6) { const m = f.meia(z) - 8; if (m < 2) continue; for (let k = 0; k < 4; k++) { const a = hash(z * 7 | 0, k + 3), q = hash(k * 5 + 1, z * 3 | 0), g = hash(z * 11 | 0, k * 9 + 2); l.push([f.eixo(z) + (a - .5) * 2 * m, z + (q - .5) * 3, k > 1 ? .2 + g * .5 : .5 + g * g * g * 3]); } }
@@ -136,10 +134,9 @@ REGIOES.define('vastas', { nome: 'Terras Vastas', relevo: vastasRelevo,
     { id: 'vigia-degrau', nome: 'Vigia do Degrau', x: VA.vigia[0], z: VA.vigia[1], r: 9, bau: [-1452.6, 60.4], nomeBau: 'baú do vigia', saque: { carne: 3, estaca: 1, ouro: 60 } },
     { id: 'caravana-perdida', nome: 'Caravana Perdida', x: VA.caravana[0], z: VA.caravana[1], r: 12, bau: [-963.2, -270.6], nomeBau: 'baú da caravana', saque: { carne: 2, fruta: 2, ouro: 65 } },
     { id: 'ossada', nome: 'A Ossada', x: VA.ossada[0], z: VA.ossada[1], r: 13, bau: [-1537, 338], nomeBau: 'baú junto à ossada', saque: { ouro: 45 } } ],
-  campos: VA_CAMPOS, carvalhos: VA_CARVALHOS, mata: (x, z) => { const b = borda(x, z); return b < -5 || CANION.nu(x, z) > -4 ? 0 : Math.max(vaBosque(x, z) * 1.5, suave(13, 3, b) * .8, x > -790 ? .10 : .012); }, pedras: VA_PEDRAS,
-  frutas: [[-884, -304], [-906, 440], [-1040, 528], [-1172, -344], [-1308, 306], [-1504, -298], [-1606, 60], [-1520, 528], [-958, 78], [-852, 84], [-1016, -190], [-1256, 72]],
-  rebanhos: [['boi', -884, -84, 6], ['boi', -1010, 60, 7], ['boi', -1190, 150, 6], ['boi', -1510, 210, 5], ['cervo', -1150, -260, 6], ['cervo', -950, 380, 6], ['cervo', -1290, -330, 5], ['cervo', -1620, -40, 5], ['cervo', -1330, 120, 5], ['lobo', -900, -390, 4], ['lobo', -1090, 610, 5], ['lobo', -1330, 610, 4], ['lobo', -1560, -380, 5], ['lobo', -1620, 560, 4]],
-  bandos: [['corvo', -1230, -108, 6], ['corvo', -1446, 70, 5], ['corvo', -1536, 330, 8], ['corvo', -960, -266, 5], ['ganso', -938, 268, 10], ['ganso', -1262, -262, 6], ['ganso', -1572, 420, 7]],
+  campos: VA_CAMPOS, mata: () => 0, pedras: VA_PEDRAS,
+  frutas: [],
+  rebanhos: [['lobo', -930, -395, 4], ['lobo', -1100, 430, 4], ['lobo', -1590, -390, 5]], bandos: [],
   flores: [{ x: -812, z: -36, r: 8, denso: .6, flores: { margarida: .5, papoula: .5 } }, { x: -1296, z: 196, r: 11, denso: .6, flores: { campanula: .7, milefolio: .3 } }, { x: -1540, z: 330, r: 12, denso: .5, flores: { papoula: .6, cardo: .4 } }],
   construcoes: [
     ...VASTAS.fendas.flatMap(f => { const l = []; for (let z = f.INI; z < f.FIM; z += 28) for (const s of [-1, 1]) { const m = Math.min(f.meia(z), f.meia(z + 28)); if (m > 7) l.push({ x: f.eixo(z + 14) + s * f.meia(z + 14), z: z + 14, faz: K => poenteParede(K, z, s, f) }); } return l; }),
