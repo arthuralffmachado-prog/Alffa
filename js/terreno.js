@@ -1,7 +1,7 @@
 // ALFFA · forma do terreno, colisão e mapa. Define a jogabilidade: não mudar posições aqui.
 const MUNDO = { setores: [], frutas: [], baus: [], fogos: [], agua: null };
 const CAVERNA = { em: null }; // dentro de uma caverna (cavernas.js), chão, água, paredes e colisores vêm dela, não do mundo
-const dentroPredio = (x, z) => (x > 3.5 && x < 17.5 && z > -40 && z < -29) || (x > -13 && x < -2 && z > -40 && z < -29);
+const dentroPredio = (x, z) => (x > 3.5 && x < 17.5 && z > -40 && z < -29) || (x > -13 && x < -2 && z > -40 && z < -29) || x < -1700 && !CAVERNA.em && CIDADE.dentro(x, z);
 /* ---------- forma do terreno ---------- */
 // A região central (|x| e |z| até CENTRO) vem da fórmula antiga e NÃO muda. Em volta dela ficam as quatro regiões de js/regioes/,
 // costuradas aqui: relevo de cada uma, locais, trilhas, águas em vários níveis e a encosta que fecha o mundo. Guia: GUIA-REGIOES.md

@@ -3,7 +3,7 @@
 // Poucas construções, todas abandonadas. Aqui ficam a forma do terreno (usada por terreno.js) e tudo o que há na região. Formato: GUIA-REGIOES.md
 
 /* ---------- contorno ---------- */
-const CONTORNO_VA = [[-546,-40],[-600,-54],[-655,-76],[-712,-72],[-758,-62],[-790,-92],[-808,-140],[-798,-200],[-826,-262],[-806,-330],[-842,-396],[-920,-436],[-1010,-456],[-1110,-444],[-1200,-464],[-1300,-446],[-1400,-462],[-1500,-436],[-1590,-448],[-1656,-396],[-1684,-310],[-1666,-210],[-1690,-110],[-1670,0],[-1692,110],[-1668,220],[-1688,330],[-1662,440],[-1684,550],[-1634,646],[-1550,694],[-1450,678],[-1350,710],[-1240,684],[-1130,706],[-1020,674],[-930,694],[-854,646],[-816,560],[-840,470],[-804,380],[-826,290],[-796,200],[-814,120],[-788,58],[-752,12],[-708,-10],[-655,-16],[-606,4],[-546,18]];
+const CONTORNO_VA = [[-546,-40],[-600,-54],[-655,-76],[-712,-72],[-758,-62],[-790,-92],[-808,-140],[-798,-200],[-826,-262],[-806,-330],[-842,-396],[-920,-436],[-1010,-456],[-1110,-444],[-1200,-464],[-1300,-446],[-1400,-462],[-1500,-436],[-1590,-456],[-1690,-440],[-1790,-462],[-1890,-440],[-1980,-452],[-2044,-392],[-2070,-290],[-2052,-180],[-2078,-70],[-2060,40],[-2080,150],[-2062,260],[-2080,370],[-2058,480],[-2078,590],[-2048,700],[-2066,790],[-2006,872],[-1910,900],[-1800,880],[-1690,906],[-1580,884],[-1470,908],[-1360,886],[-1250,908],[-1140,888],[-1040,902],[-948,872],[-888,814],[-870,736],[-848,650],[-816,560],[-840,470],[-804,380],[-826,290],[-796,200],[-814,120],[-788,58],[-752,12],[-708,-10],[-655,-16],[-606,4],[-546,18]];
 const naVastas = (x, z) => x > -520 ? 0 : suave(-12, 10, leGrade(BORU, NB, 7, x, z)) * suave(-532, -552, x); // 0 a 1: quanto o chão já é o das Terras Vastas
 
 /* ---------- fendas: o mesmo corte do Cânion do Abismo (CANION, terreno.js), com outros eixos ---------- */
@@ -19,11 +19,11 @@ const VASTAS = {
   portal: -786, // onde o desfiladeiro acaba e o nome da terra aparece na tela
   fendas: [
     criaFenda('garganta', [[-1016,-500,22],[-1024,-430,23],[-1058,-350,25],[-1040,-262,27],[-1076,-170,25],[-1092,-96,23],[-1096,-62,22.5],[-1100,-28,23],[-1078,50,26],[-1102,140,28],[-1080,222,24],[-1062,280,16],[-1054,322,4],[-1050,338,-9]], -25, { x: -1096, z: -62, y: 13 }),
-    criaFenda('fenda-cega', [[-1190,372,-9],[-1194,390,5],[-1206,430,15],[-1190,490,19],[-1216,560,18],[-1204,620,20],[-1212,700,20],[-1212,740,20]], -20),
+    criaFenda('fenda-cega', [[-1190,372,-9],[-1194,390,5],[-1206,430,15],[-1190,490,19],[-1216,560,18],[-1204,620,20],[-1212,700,18],[-1226,752,11],[-1230,784,4],[-1232,800,-9]], -20),
     criaFenda('fenda-alta', [[-1566,-116,-9],[-1562,-98,5],[-1548,-50,16],[-1562,16,21],[-1540,86,20],[-1556,150,14],[-1562,184,5],[-1566,202,-9]], 12) ],
   /* o Degrau: a linha do penhasco, com o alto a oeste. Só se sobe pelas duas rampas */
-  ALTO: 37, degrau: criaFenda('degrau', [[-1398,-560,1],[-1392,-460,1],[-1420,-370,1],[-1404,-280,1],[-1378,-190,1],[-1396,-100,1],[-1428,-20,1],[-1436,60,1],[-1408,150,1],[-1384,240,1],[-1402,330,1],[-1430,420,1],[-1406,520,1],[-1386,620,1],[-1400,760,1]], 0),
-  rampas: [-236, 372],
+  ALTO: 37, degrau: criaFenda('degrau', [[-1398,-560,1],[-1392,-460,1],[-1420,-370,1],[-1404,-280,1],[-1378,-190,1],[-1396,-100,1],[-1428,-20,1],[-1436,60,1],[-1408,150,1],[-1384,240,1],[-1402,330,1],[-1430,420,1],[-1406,520,1],[-1386,620,1],[-1402,720,1],[-1422,810,1],[-1400,900,1],[-1404,960,1]], 0),
+  rampas: [-236, 372, 716],
   beiraD(z) { return this.degrau.eixo(z) + (ruido(z / 11 + 3, 9) - .5) * 9 + (ruido(z / 3.1, 21) - .5) * 1.4; },
   naRampa(z) { let m = 0; for (const r of this.rampas) m = Math.max(m, suave(44, 17, Math.abs(z - r))); return m; },
   // 0 embaixo, 1 no planalto
@@ -41,17 +41,20 @@ const VASTAS = {
   entra(p) { if (CAVERNA.em) return; const t = p.x < this.portal - 7 ? 'vastas' : p.x > this.portal + 7 ? 'woorduan' : this.terra; if (t === this.terra) return; const antes = this.terra, longe = antes && Math.abs(p.x - this.portal) > 60; this.terra = t; $('#lugar').textContent = this.nomes[t][0]; if (!antes || longe && t === 'woorduan') return; UI.terra(...this.nomes[t]); SOM.terraNova(t === 'vastas'); } };
 
 /* ---------- relevo ---------- */
-const VA_LAGO = { x: -938, z: 268, n: 7.2 }, VA_POCA = { x: -1262, z: -262, n: 8.4 }, VA_ALTA = { x: -1572, z: 420, n: 44.5 };
+const VA_LAGO = { x: -938, z: 268, n: 7.2 }, VA_POCA = { x: -1262, z: -262, n: 8.4 }, VA_ALTA = { x: -1572, z: 420, n: 44.5 }, VA_SUL = { x: -1066, z: 790, n: 7.6 }, VA_ESPELHO = { x: -1930, z: 620, n: 44.2 };
 // Terra sem árvore nenhuma: só campo, flores e pedra. Os bichos dela estão em campeiros.js
 function vastasRelevo(x, z, h) { // ondas compridas, de 150 a 200 m, com colinas largas: longe se vê a próxima crista
   let y = 7.5 + h * .45 + 13 * (ruido(x / 172 + 3.3, z / 172 + 8.1) - .28) + 5.5 * (ruido(x / 74 + 1.7, z / 74 + 4.2) - .4) + 1.6 * ruido(x / 31, z / 31 + 2);
-  const m = (a, b, r, q) => { const d = Math.hypot(x - a, z - b); if (d < r) y += q * suave(r, r * .06, d); }; m(-1236, -118, 74, 12); m(-1296, 196, 62, 8); m(-884, -196, 70, 9); m(-986, 430, 80, 9); m(-1180, 60, 60, 5);
-  for (const [L, r] of [[VA_LAGO, 74], [VA_POCA, 54]]) { const d = Math.hypot(x - L.x, z - L.z); if (d < r) y = lerp(L.n + .7, y, suave(24, r, d)); }
-  const c = VASTAS.sobe(x, z); if (c > 0) { let a = VASTAS.ALTO + 3 + h * .5 + 8 * (ruido(x / 130 + 9, z / 130 + 2) - .35) + 3 * ruido(x / 48, z / 48 + 7); const d = Math.hypot(x - VA_ALTA.x, z - VA_ALTA.z); if (d < 56) a = lerp(VA_ALTA.n + .7, a, suave(20, 56, d)); y = lerp(y, a, c); if (c < 1) y += (ruido(x / 3.1, z / 3.1 + 7) - .5) * 2.2 * c * (1 - c) * 4 * (1 - VASTAS.naRampa(z)); }
+  const m = (a, b, r, q) => { const d = Math.hypot(x - a, z - b); if (d < r) y += q * suave(r, r * .06, d); }; m(-1236, -118, 74, 12); m(-1296, 196, 62, 8); m(-884, -196, 70, 9); m(-986, 430, 80, 9); m(-1180, 60, 60, 5); m(-1300, 800, 70, 8); m(-940, 700, 64, 7);
+  for (const [L, r] of [[VA_LAGO, 74], [VA_POCA, 54], [VA_SUL, 78]]) { const d = Math.hypot(x - L.x, z - L.z); if (d < r) y = lerp(L.n + .7, y, suave(24, r, d)); }
+  const c = VASTAS.sobe(x, z); if (c > 0) { let a = VASTAS.ALTO + 3 + h * .5 + 8 * (ruido(x / 130 + 9, z / 130 + 2) - .35) + 3 * ruido(x / 48, z / 48 + 7); for (const [L, r] of [[VA_ALTA, 56], [VA_ESPELHO, 76]]) { const d = Math.hypot(x - L.x, z - L.z); if (d < r) a = lerp(L.n + .7, a, suave(22, r, d)); } if (x < -1680) a = CIDADE.relevo(x, z, a); y = lerp(y, a, c); if (c < 1) y += (ruido(x / 3.1, z / 3.1 + 7) - .5) * 2.2 * c * (1 - c) * 4 * (1 - VASTAS.naRampa(z)); }
   { const f = VASTAS.fendas[0].ponte, d = Math.max(0, Math.abs(z - f.z) - 10) + Math.max(0, Math.abs(x - f.x) - 40); if (d < 30) y = lerp(f.y, y, suave(3, 30, d)); }
   return x > -900 ? lerp(POENTE_BEIRA + 1.2 * ruido(x / 40, z / 40) * suave(-560, -600, x) + 3 * suave(-590, -690, x) - 1.5 * suave(-700, -790, x), y, suave(-770, -900, x)) : y; } // o desfiladeiro começa na altura da ponte
 // os dois montes do desfiladeiro: a serra de lá sobe muito mais que a comum
 const vastasMontes = (b, x, z) => x > -536 || x < -850 ? 0 : suave(-5, -40, b) * (30 + 52 * ruido(x / 34, z / 34) + 26 * Math.abs(ruido(x / 15 + 4, z / 15) - .5) + 13 * Math.abs(ruido(x / 6.5, z / 6.5 + 9) - .5)) * suave(-850, -790, x) * suave(-536, -580, x) * suave(150, 70, Math.abs(z + 28));
+
+// 0 a 1: quanto a relva é a seca das Terras Vastas; começa a mudar dentro do desfiladeiro
+const vastasSeca = (x, z) => x > -690 ? 0 : suave(-700, -800, x + (ruido(x / 9 + 5, z / 9) - .5) * 24);
 
 /* ---------- campos ---------- */
 const vastasCampo = (x, z) => suave(6, 16, borda(x, z) + (ruido(x / 13 + 2, z / 13 + 60) - .5) * 14) * suave(-772, -800, x + (ruido(x / 11, z / 11 + 8) - .5) * 14) * (CANION.nu(x, z) > -1.5 ? 0 : 1);
@@ -59,13 +62,13 @@ const VA_CAMPOS = [ // manchas de flor: [x, z, rx, rz, giro, capim, flores]
   [-860, -40, 40, 30, .2, 1.1, { margarida: .5, botao: .4, papoula: .1 }], [-930, -130, 44, 32, .5, 1.3, { campanula: .6, milefolio: .4 }], [-1000, 150, 38, 46, 0, 1.4, { cardo: .35, milefolio: .5, margarida: .15 }], [-1190, -30, 42, 34, -.3, 1.2, { papoula: .4, botao: .35, margarida: .25 }],
   [-1300, -60, 40, 48, .1, 1.45, { milefolio: .55, cardo: .3, campanula: .15 }], [-1180, 250, 48, 34, .3, 1.25, { botao: .6, margarida: .4 }], [-960, -330, 50, 36, -.2, 1.35, { margarida: .45, campanula: .4, botao: .15 }], [-1210, -300, 40, 40, 0, 1.2, { papoula: .35, milefolio: .45, botao: .2 }],
   [-1500, -190, 46, 40, .4, 1.1, { cardo: .45, milefolio: .4, campanula: .15 }], [-1490, 280, 44, 50, 0, 1.2, { campanula: .55, botao: .3, margarida: .15 }], [-1090, 420, 46, 36, .2, 1.4, { margarida: .5, milefolio: .3, papoula: .2 }], [-1300, 470, 40, 44, .3, 1.3, { botao: .45, cardo: .35, campanula: .2 }]
-].map(([x, z, rx, rz, giro, capim, flores]) => ({ x, z, rx, rz, giro, capim, denso: .95, fartura: 1.5, flores }));
-VA_CAMPOS.push({ x: -1230, z: 120, rx: 480, rz: 600, forma: vastasCampo, capim: 1.24, denso: .42, fartura: 1.2, flores: { margarida: .30, milefolio: .28, botao: .18, campanula: .10, cardo: .10, papoula: .04 } });
+].map(([x, z, rx, rz, giro, capim, flores]) => ({ x, z, rx, rz, giro, capim, denso: .16, fartura: 1, flores }));
+VA_CAMPOS.push({ x: -1430, z: 220, rx: 700, rz: 760, forma: vastasCampo, capim: 1.2, denso: .05, fartura: 1, flores: { margarida: .30, milefolio: .28, botao: .18, campanula: .10, cardo: .10, papoula: .04 } });
 
 /* ---------- fundo dos cânions: blocos caídos das paredes; e pedras soltas pelo campo ---------- */
 const VA_PEDRAS = (() => { const l = []; for (const f of VASTAS.fendas) for (let z = f.INI + 40; z < f.FIM - 30; z += 3.6) { const m = f.meia(z) - 8; if (m < 2) continue; for (let k = 0; k < 4; k++) { const a = hash(z * 7 | 0, k + 3), q = hash(k * 5 + 1, z * 3 | 0), g = hash(z * 11 | 0, k * 9 + 2); l.push([f.eixo(z) + (a - .5) * 2 * m, z + (q - .5) * 3, k > 1 ? .2 + g * .5 : .5 + g * g * g * 3]); } }
-  for (let z = -440; z < 680; z += 4.2) if (VASTAS.naRampa(z) < .1) for (let k = 0; k < 2; k++) { const g = hash(z * 11 | 0, k * 9 + 4); l.push([VASTAS.beiraD(z) + 13 + hash(z * 7 | 0, k + 5) * 9, z + hash(k, z | 0) * 3, .3 + g * g * g * 2.6]); } // ao pé do Degrau
-  for (let i = 0; i < 120; i++) { const x = -830 - hash(i, 71) * 830, z = -420 + hash(i, 72) * 1080, e = hash(i, 73); l.push([x, z, .3 + e * e * 1.5]); } return l; })();
+  for (let z = -440; z < 880; z += 4.2) if (VASTAS.naRampa(z) < .1) for (let k = 0; k < 2; k++) { const g = hash(z * 11 | 0, k * 9 + 4); l.push([VASTAS.beiraD(z) + 13 + hash(z * 7 | 0, k + 5) * 9, z + hash(k, z | 0) * 3, .3 + g * g * g * 2.6]); } // ao pé do Degrau
+  for (let i = 0; i < 190; i++) { const x = -830 - hash(i, 71) * 1230, z = -420 + hash(i, 72) * 1290, e = hash(i, 73); if (x > -1690 || CIDADE.dist(x, z) > 14) l.push([x, z, .3 + e * e * 1.5]); } return l; })();
 
 /* ---------- construções ---------- */
 const VA = { marco: [-806, -30], rancho: [-900, 176], moinho: [-1236, -118], circulo: [-1296, 196], vigia: [-1452, 62], caravana: [-968, -272], ossada: [-1540, 330] };
@@ -121,11 +124,15 @@ const vaPar = (f, [x, z]) => ({ x, z, faz: f }), vaTrilhas = (() => { const P = 
   [[P.x - 27, P.z], [P.x - 42, P.z], [-1166, -72], [-1208, -92], [-1222, -118], [-1240, -136], [-1266, -156], [-1294, -192], [-1322, -226], [-1352, -236], [-1396, -236], [-1440, -232], [-1472, -200], [-1482, -140], [-1478, -70], [-1470, 0], [-1462, 50]], // da ponte ao moinho, rampa do norte e a torre de vigia
   [[-846, -22], [-868, 30], [-888, 90], [-898, 150], [-908, 206], [-958, 226], [-1000, 262], [-1010, 312], [-1030, 372], [-1090, 384], [-1140, 350], [-1180, 300], [-1234, 254], [-1282, 214]],               // rancho, lagoa, volta pelo sul da garganta e o círculo
   [[-1282, 214], [-1292, 270], [-1318, 330], [-1340, 368], [-1380, 372], [-1430, 374], [-1480, 360], [-1531, 337]],                                                                                         // rampa do sul até a ossada
-  [[-900, -28], [-926, -90], [-944, -160], [-956, -220], [-964, -262]] ]; })();                                                                                                                             // desvio para a caravana
+  [[-900, -28], [-926, -90], [-944, -160], [-956, -220], [-964, -262]],
+  [[-1462, 50], [-1474, 110], [-1496, 176], [-1526, 226], [-1566, 240], [-1620, 228], [-1672, 202], [-1706, 191], [-1734, 190]],                                                              // da torre de vigia ao Portão do Sol
+  [[-1531, 337], [-1566, 318], [-1606, 280], [-1640, 238], [-1672, 202]],                                                                                                                  // da ossada à cidade
+  [[-1845, 373], [-1845, 400], [-1826, 450], [-1790, 510], [-1740, 570], [-1670, 622], [-1590, 664], [-1510, 700], [-1440, 714], [-1380, 716], [-1330, 730], [-1290, 776], [-1252, 830], [-1200, 842], [-1130, 836], [-1080, 830], [-1020, 812], [-972, 750], [-950, 670], [-944, 590], [-950, 500], [-968, 400], [-986, 330], [-1000, 262]], // do portão do sul, pela rampa nova, até os campos de baixo e a lagoa
+  [[-1845, 7], [-1845, -24], [-1824, -80], [-1776, -140], [-1710, -184], [-1640, -214], [-1560, -232], [-1490, -234], [-1440, -232]] ]; })();                                                                                                                             // desvio para a caravana
 REGIOES.define('vastas', { nome: 'Terras Vastas', relevo: vastasRelevo,
-  aguas: [{ tipo: 'lago', id: 'lagoa-larga', x: VA_LAGO.x, z: VA_LAGO.z, rx: 34, rz: 21, giro: .5, n: VA_LAGO.n, f: 2.6, sem: 4, irregular: .3, rampa: 3.4 }, { tipo: 'lago', id: 'bebedouro', x: VA_POCA.x, z: VA_POCA.z, rx: 17, rz: 12, giro: -.3, n: VA_POCA.n, f: 1.6, sem: 9, irregular: .3, rampa: 3.6 }, { tipo: 'lago', id: 'olho-alto', x: VA_ALTA.x, z: VA_ALTA.z, rx: 18, rz: 14, giro: .8, n: VA_ALTA.n, f: 2, sem: 2, irregular: .28, rampa: 3.2 }],
+  aguas: [{ tipo: 'lago', id: 'lagoa-larga', x: VA_LAGO.x, z: VA_LAGO.z, rx: 34, rz: 21, giro: .5, n: VA_LAGO.n, f: 2.6, sem: 4, irregular: .3, rampa: 3.4 }, { tipo: 'lago', id: 'bebedouro', x: VA_POCA.x, z: VA_POCA.z, rx: 17, rz: 12, giro: -.3, n: VA_POCA.n, f: 1.6, sem: 9, irregular: .3, rampa: 3.6 }, { tipo: 'lago', id: 'lagoa-do-sul', x: VA_SUL.x, z: VA_SUL.z, rx: 36, rz: 20, giro: -.3, n: VA_SUL.n, f: 2.4, sem: 6, irregular: .3, rampa: 3.4 }, { tipo: 'lago', id: 'espelho', x: VA_ESPELHO.x, z: VA_ESPELHO.z, rx: 32, rz: 22, giro: .6, n: VA_ESPELHO.n, f: 2.3, sem: 12, irregular: .28, rampa: 3.4 }, { tipo: 'lago', id: 'olho-alto', x: VA_ALTA.x, z: VA_ALTA.z, rx: 18, rz: 14, giro: .8, n: VA_ALTA.n, f: 2, sem: 2, irregular: .28, rampa: 3.2 }],
   trilhas: vaTrilhas.map(pontos => ({ pontos })),
-  locais: [
+  locais: [ ...CIDADE.locais,
     { id: 'marco-vastas', nome: 'Marco das Terras Vastas', x: VA.marco[0], z: VA.marco[1], r: 11, bau: [-816, -20], nomeBau: 'baú do marco', saque: { fruta: 3, ouro: 25 } },
     { id: 'rancho-vastas', nome: 'Rancho do Pastor', x: VA.rancho[0], z: VA.rancho[1], r: 14, bau: [-903, 173.6], nomeBau: 'baú do pastor', saque: { carne: 3, fruta: 2, ouro: 30 } },
     { id: 'ponte-gavioes', nome: 'Ponte dos Gaviões', x: VASTAS.fendas[0].ponte.x + 38, z: VASTAS.fendas[0].ponte.z, r: 8, y: VASTAS.fendas[0].ponte.y, bau: [-1052, -72], nomeBau: 'baú da ponte', saque: { carne: 2, ouro: 30 } },
@@ -136,10 +143,10 @@ REGIOES.define('vastas', { nome: 'Terras Vastas', relevo: vastasRelevo,
     { id: 'ossada', nome: 'A Ossada', x: VA.ossada[0], z: VA.ossada[1], r: 13, bau: [-1537, 338], nomeBau: 'baú junto à ossada', saque: { ouro: 45 } } ],
   campos: VA_CAMPOS, mata: () => 0, pedras: VA_PEDRAS,
   frutas: [],
-  rebanhos: [['lobo', -930, -395, 4], ['lobo', -1100, 430, 4], ['lobo', -1590, -390, 5]], bandos: [],
+  rebanhos: [['lobo', -930, -395, 4], ['lobo', -1100, 430, 4], ['lobo', -1590, -390, 5], ['lobo', -1840, 830, 4]], bandos: [],
   flores: [{ x: -812, z: -36, r: 8, denso: .6, flores: { margarida: .5, papoula: .5 } }, { x: -1296, z: 196, r: 11, denso: .6, flores: { campanula: .7, milefolio: .3 } }, { x: -1540, z: 330, r: 12, denso: .5, flores: { papoula: .6, cardo: .4 } }],
-  construcoes: [
+  construcoes: [ ...CIDADE.construcoes,
     ...VASTAS.fendas.flatMap(f => { const l = []; for (let z = f.INI; z < f.FIM; z += 28) for (const s of [-1, 1]) { const m = Math.min(f.meia(z), f.meia(z + 28)); if (m > 7) l.push({ x: f.eixo(z + 14) + s * f.meia(z + 14), z: z + 14, faz: K => poenteParede(K, z, s, f) }); } return l; }),
-    ...(() => { const D = VASTAS.degrau, l = []; D.lado = z => D.eixo(z) - VASTAS.beiraD(z); D.meia = () => 0; D.base = (z, x) => altura(VASTAS.beiraD(z) + 24, z) - .7; for (let z = -476; z < 700; z += 28) if (VASTAS.rampas.every(r => z > r + 42 || z + 28 < r - 42)) l.push({ x: D.eixo(z + 14), z: z + 14, faz: K => poenteParede(K, z, -1, D) }); return l; })(),
+    ...(() => { const D = VASTAS.degrau, l = []; D.lado = z => D.eixo(z) - VASTAS.beiraD(z); D.meia = () => 0; D.base = (z, x) => altura(VASTAS.beiraD(z) + 24, z) - .7; for (let z = -476; z < 900; z += 28) if (VASTAS.rampas.every(r => z > r + 42 || z + 28 < r - 42)) l.push({ x: D.eixo(z + 14), z: z + 14, faz: K => poenteParede(K, z, -1, D) }); return l; })(),
     { x: VASTAS.fendas[0].ponte.x, z: VASTAS.fendas[0].ponte.z, faz: K => poentePonte(K, VASTAS.fendas[0].ponte, []) },
     vaPar(vaMarco, VA.marco), vaPar(vaRancho, VA.rancho), vaPar(vaMoinho, VA.moinho), vaPar(vaCirculo, VA.circulo), vaPar(vaVigia, VA.vigia), vaPar(vaCaravana, VA.caravana), vaPar(vaOssada, VA.ossada) ] });

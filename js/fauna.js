@@ -34,7 +34,7 @@ const FAUNA = {
   // cavalos: [x, z, quantos, sorteio], de 1 a 6, em campo aberto. A cor e o porte de cada um vêm do número dele; o quarto valor, se houver, troca as cores do bando
   cavalos: [
     [-262, 46, 6], [-250, -134, 2], [240, 122, 4], [216, 10, 1], [98, 240, 5, 2], [54, -262, 3], [-112, -236, 1], [322, -302, 6, 5], [274, -392, 3], [356, -238, 1], [128, 468, 4], [-216, 426, 2], [68, 76, 1, 1], [-404, -150, 5, 3], [-424, 236, 3, 6], [422, 160, 3, 4],
-    [-860, -100, 4, 1], [-1010, -90, 5, 4], [-1190, 230, 6, 2], [-1340, -90, 4, 7], [-1130, 560, 3, 5], [-1480, 130, 5, 8], [-1600, 520, 4, 3], [-880, 300, 3, 6] // Terras Vastas
+    [-860, -100, 4, 1], [-1010, -90, 5, 4], [-1190, 230, 6, 2], [-1340, -90, 4, 7], [-1130, 560, 3, 5], [-1480, 130, 5, 8], [-1600, 520, 4, 3], [-880, 300, 3, 6], [-1700, -120, 5, 1], [-2000, -20, 4, 2], [-1780, 430, 6, 3], [-1940, 840, 4, 5], [-1420, 620, 5, 7], [-1000, 620, 6, 4] // Terras Vastas
   ],
   GRUPOS: { macho: [0, 1], femea: [1, 1], casal: [0, 2], mae: [1, 2], novos: [3, 2] }, // [primeiro algarismo de i, quantos]: 0 macho, 1 fêmea, 2 filhote, 3 macho novo, 4 fêmea
   rebanhos() { return this.alces.map(([x, z, g], k) => { const [s, q] = this.GRUPOS[g] || this.GRUPOS.macho; return ['alce', x, z, q, 9000 + k * 10 + s]; }).concat(this.raposas.map(([x, z, n], k) => ['raposa', x, z, n, 11000 + k * 10]), this.cavalos.map(([x, z, n, q = 0], k) => ['cavalo', x, z, n, 12000 + k * 10 + q * 100])); },
