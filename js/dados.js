@@ -9,7 +9,7 @@ const DADOS = {
     atordoa: 1.3, atordoaChefe: 1.5, devolve: 12, // devolve: estamina ganha na defesa perfeita
     quebra: .95, reduzQuebra: .5,   // guarda quebrada: tempo de desequilíbrio e fração da redução que ainda vale naquele golpe
     // reduz: parte do dano que a guarda segura; gasto: estamina por golpe de 20 de dano (golpe mais forte gasta mais)
-    itens: { espada: { reduz: .80, gasto: 15 }, machado: { reduz: .72, gasto: 18 }, maca: { reduz: .74, gasto: 17 }, tocha: { reduz: .55, gasto: 21 }, arco: { reduz: .35, gasto: 26 }, lanca: { reduz: .70, gasto: 18 }, besta: { reduz: .40, gasto: 25 }, maos: { reduz: .30, gasto: 26 } } },
+    itens: { espada: { reduz: .80, gasto: 15 }, machado: { reduz: .72, gasto: 18 }, maca: { reduz: .74, gasto: 17 }, tocha: { reduz: .55, gasto: 21 }, arco: { reduz: .35, gasto: 26 }, lanca: { reduz: .70, gasto: 18 }, besta: { reduz: .40, gasto: 25 }, 'arco-imperador': { reduz: .38, gasto: 26 }, maos: { reduz: .30, gasto: 26 } } },
   // Esquiva: rolamento na direção do movimento, ou passo curto (parado, de costas, na água rasa e em primeira pessoa)
   esquiva: { gasto: 18, recarga: .25, invulDe: .03, invulAte: .36, // segundos sem levar dano, contados do início
     espera: .3,                     // um toque dado cedo demais ainda vale por este tempo
@@ -41,6 +41,8 @@ const DADOS = {
     couro:   { nome: 'Couro Grutal', tipo: 'trofeu', reduz: .1, efeito: '−10% de todo dano recebido',
       desc: 'Uma tira da pele do Troll-Grutal, grossa como casca. A lâmina escorrega nela.' },
     lanca:   { nome: 'Lança', tipo: 'corpo', dano: 88, dtipo: 'Perfuração', tempo: 1.5, alcance: 3.1 },
+    // dupla: metros entre as duas flechas que saem juntas, uma acima da outra; dano é o de cada uma
+    'arco-imperador': { nome: 'Arco Imperador', tipo: 'arco', dano: 42, dtipo: 'Perfuração', tempo: 2.05, velocidade: 50, dupla: .22, desc: 'Feito das penas da Águia-Imperador. Dispara duas flechas de uma vez, uma logo acima da outra.' },
     besta:   { nome: 'Besta', tipo: 'arco', dano: 80, dtipo: 'Perfuração', tempo: 2.2, velocidade: 68, bate: .16 }, // o resto do tempo é armar a corda de novo
     // pulso: Pulso Iluminado, no botão de defender. cega: segundos, de perto e na beira do raio; recarga em segundos
     cajado:  { nome: 'Cajado da Gruta', tipo: 'magia', dano: 64, dtipo: 'Luz', tempo: 1.2, velocidade: 36, bate: .30, pulso: { raio: 9, cega: [3.4, 1.8], recarga: 20 } },
@@ -123,7 +125,8 @@ const DADOS = {
     corujurso: { nome: 'Corujurso-Boreal', peso: 620, vida: 3400, andar: 2, correr: 9, xp: 400, carne: 7, raio: 1.10, altura: 1.6, longo: 1.10, grosso: .54, resist: {} }, // só o chefão usa; roteiro em corujurso.js
     cervotroz: { nome: 'Cervotroz', peso: 1100, vida: 2600, andar: 2, correr: 12, xp: 400, carne: 8, raio: .95, altura: 1.5, longo: .92, grosso: .40, resist: {} }, // só o chefão usa; roteiro em cervotroz.js
     // só o chefão usa: em pé, alto e largo (bipede). O corpo e os golpes estão em troll.js
-    troll: { nome: 'Troll-Grutal', peso: 1400, vida: 4000, andar: 1.6, correr: 3, xp: 400, carne: 8, raio: .95, altura: 3.2, bipede: true, resist: {} }
+    troll: { nome: 'Troll-Grutal', peso: 1400, vida: 4000, andar: 1.6, correr: 3, xp: 400, carne: 8, raio: .95, altura: 3.2, bipede: true, resist: {} },
+    aguia: { nome: 'Águia-Imperador', peso: 260, vida: 1100, andar: 2.4, correr: 5.6, xp: 400, carne: 5, raio: .70, altura: 2.55, bipede: true, resist: {} } // só o chefão usa: corpo, voo e golpes em aguia.js
   },
   // Cavalo domado. frutas: quantas ele pede; max: cavalos por jogador; velocidades em m/s (o jogador corre a 7); pulo: impulso; divide: chance de o golpe pegar no cavalo, e não em quem monta
   cavalo: { frutas: 3, max: 3, passo: 1.9, trote: 4.9, galope: 13, nado: 2.8, pulo: 6.3, divide: .5, cura: 2, xp: 80 },
@@ -206,7 +209,19 @@ const DADOS = {
       coice: { dano: 34, dur: .98, empurra: 5, alcance: .70, intervalo: 2.2 },
       // dano: ao ser enganchado; queda: ao bater no chão; chao: segundos caído; sobe e longe: impulso para cima e para a frente (m/s)
       especial: { nome: 'Arremesso', dur: 1.75, primeiro: 6, intervalo: 13, tempo: 1, avanca: 1.2, raio: 1.55, dano: 20, queda: 32, chao: 2, sobe: 10.5, longe: 2.2, aberto: 1.5 },
-      furia: { vida: .5, ritmo: 1.18, intervalo: 9 }, xp: 1100, xpRepetido: .4, recompensas: { ouro: 190, carne: 8, 'couro-cervotroz': 1 } }
+      furia: { vida: .5, ritmo: 1.18, intervalo: 9 }, xp: 1100, xpRepetido: .4, recompensas: { ouro: 190, carne: 8, 'couro-cervotroz': 1 } },
+    // pousa no alto da torre ao lado da arena e desce quando alguém entra. Lugar da arena e da torre: VA_AGUIA, em regioes/vastas.js
+    { id: 'aguia', nome: 'Águia-Imperador', titulo: 'Coroa dos Ventos', base: 'aguia', escala: 1, voa: true, vida: 1100, dano: 22, atordoa: 1.4, silencio: 'O alto da torre ficou vazio',
+      area: { nome: 'Arena dos Ventos', x: -1926, z: -292, raio: 42, entrada: 1.05, estilo: 'ventos' }, golpes: 'aguia', passo: [2.5, 5.4],
+      bicada: { dano: 22, dur: .98, empurra: .7, alcance: .92, avanca: 1.2 },
+      // prende: chance de agarrar quem é acertado; tempo: segundos para os toques; sobe: altura de onde solta; queda: dano ao cair; chao: segundos caído
+      garras: { dano: 34, aviso: .72, veloz: 15, corrida: 15, alto: .5, alcance: 1.05, empurra: 2.4, prende: .40, apertos: 3, tempo: 2.4, sobe: 11, queda: 34, chao: 2, intervalo: 6.5 },
+      asas: { dano: 5, dur: 1.95, raio: 9, empurra: 2.9, poeira: .25, cega: 3.2, intervalo: 8.5 }, // empurra: metros por rajada, de perto
+      voo: { alto: 10.5, veloz: 13.5, raio: 15, primeiro: 10, intervalo: 14 },
+      rasante: { dano: 34, veloz: 21, alcance: 1.45, queda: 1.8 },
+      rocha: { dano: 46, raio: 1.15, derruba: 1.9, chance: .50, queda: 17, guarda: .4, mira: .85 }, // Coleta. chance: de derrubar
+      especial: { nome: 'Aterrissagem', aviso: 1.1, primeiro: 99, intervalo: 99, dano: 48, danoBorda: 14, raio: 5.4, cheio: 1.8, queda: 2, folga: .9, pulo: .8, guarda: .4, aberto: 1.9 }, // cheio: até aqui derruba
+      furia: { vida: .5, ritmo: 1.16, intervalo: 9 }, xp: 1000, xpRepetido: .4, recompensas: { ouro: 180, carne: 5, pena: 8, 'arco-imperador': 1 } }
   ],
   rebanhos: [
     ['boi', -9, -13, 5], ['cervo', 25, -20, 5], ['cervo', 60, 20, 4], ['cervo', -80, 30, 4], ['cervo', 50, -140, 4],
@@ -249,6 +264,7 @@ const DADOS = {
     ['Troll-Grutal','Vive no fundo da Caverna do Grutal, nos Campos do Abismo. A pele resiste a corte e a esmagamento, mas queima fácil. Com a tocha na mão, e perto dele, ele cobre o rosto e recua; também evita o clarão que cai do teto. No Agarrão, aperte Sair (ou E, ou o clique) cinco vezes. A Rocha e o Pisão derrubam: esquive, saia da frente ou, no Pisão, pule na hora. Irritado, quase não liga para o fogo.'],
     ['Urso-Cinzento Dominante','A Patada é rápida e empurra; a Mordida demora mais e dói mais. As duas podem ser bloqueadas, mas gastam muita estamina. Quando ele ficar em pé, saia do círculo no chão: o Esmagamento derruba por 2,2 segundos e nenhuma guarda segura. Também vale esquivar, ou pular, bem na hora em que as patas batem.'],
     ['Corujurso-Boreal','Vive no Salão Boreal, as grandes ruínas a leste da Cidadela dos Antigos. O Arranhão às vezes derruba; a Bicada dói mais. No Impacto Bruto ele crava as garras no chão três vezes: saia dos círculos, esquive ou pule na hora. Atraia a Investida contra uma coluna ou um muro e ele fica desorientado. Quando ele ficar em pé e gritar, saia da linha: se o Estraçalhamento pegar, aperte Sair (ou E, ou o clique) quatro vezes antes da bicada. Ele também escala os blocos do salão e salta de lá.'],
+    ['Águia-Imperador','Fica pousada no alto da torre de vigia, a noroeste das Terras Vastas, e desce quando alguém entra na arena. A Bicada dá para bloquear. Quando ela agachar, saia da linha: a Investida de Garras às vezes agarra, e aí são três toques para se soltar antes que ela suba e solte você lá de cima. O Bater de Asas empurra e pode encher os olhos de poeira; a guarda ajuda. No ar ela usa o Rasante (saia da linha), a Coleta (saia do círculo onde a rocha vai cair) e termina com a Aterrissagem: só quem fica no meio do círculo é derrubado. Ofegante, depois de pousar, é a hora de atacar. Ela deixa o Arco Imperador, que dispara duas flechas de uma vez.'],
     ['Cervotroz','Vive na Clareira das Cinzas, ao norte da Mata Queimada. A Chifrada é o golpe comum e às vezes derruba; dá para bloquear. Quando ele raspar o chão, saia da linha: o Impacto Veloz atira longe e derruba. Atraia-o contra uma das duas rochas, ou um tronco, e ele fica desorientado. Não fique atrás dele, por causa do Coice. No Arremesso ele baixa a cabeça até o chão: saia do círculo ou esquive, porque a guarda não segura.'],
     ['Castores','Vivem em família na beira de rios e lagos e passam o dia entre a terra e a água. Comem frutas e roem o tronco das árvores, sem derrubá-las: procure a madeira clara perto do chão. Se você chegar perto, eles correm para a água, batem a cauda e mergulham. Vá agachado.'],
     ['Itens','Use E ou toque no aviso perto de baús e objetos. Abra o inventário com I, escolha um item e selecione um dos quatro espaços. Use 1 a 4 ou a roda do mouse para trocar de item.'],

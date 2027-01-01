@@ -49,11 +49,12 @@ Object.assign(EMPUNHA, { lanca: { x: -.25, z: 0 }, cajado: { x: -.25, z: 0 }, es
     [[0, .26, .0, -.30, .05, .92, -.38, 0, -.38, -.92, -.05, 0, 0, 0, 0, 0], [.18, .20, .46, -.26, .0, 1, -.06, 0, -.06, -1, -.08, .10, -.04, .02, .02, 0], [.26, .18, .44, -.30, .0, 1, -.06, 0, -.06, -1, -.04, .08, -.02, 0, .01, 0], [.32, .18, -.02, -.36, .0, 1, -.04, 0, -.04, -1, .04, -.12, .02, -.04, -.12, 0], [.62, .18, -.05, -.36, .0, 1, -.04, 0, -.04, -1, .04, -.14, .02, -.04, -.13, 0], [1, .26, .0, -.30, .05, .92, -.38, 0, -.38, -.92, -.05, 0, 0, 0, 0, 0]]];
   GOLPES.estaca = GOLPES.tocha;
   const v = (...a) => new T.Vector3(...a), o = (g, b, e, polo) => ({ g: v(...g), b: v(...b), e: v(...e), polo: v(...polo) });
-  HEROI.GUARDA.lanca = o([.24, -.10, -.20], [-.10, .16, -1], [0, -1, -.1], [.8, -.4, .7]); HEROI.GUARDA.cajado = HEROI.GUARDA.estaca = HEROI.GUARDA.tocha; HEROI.BLOQUEIO.lanca = HEROI.BLOQUEIO.machado; HEROI.BLOQUEIO.besta = HEROI.BLOQUEIO.arco;
+  HEROI.GUARDA.lanca = o([.24, -.10, -.20], [-.10, .16, -1], [0, -1, -.1], [.8, -.4, .7]); HEROI.GUARDA.cajado = HEROI.GUARDA.estaca = HEROI.GUARDA.tocha; HEROI.BLOQUEIO.lanca = HEROI.BLOQUEIO.machado; HEROI.BLOQUEIO.besta = HEROI.BLOQUEIO['arco-imperador'] = HEROI.BLOQUEIO.arco; HEROI.BASE_FP['arco-imperador'] = HEROI.BASE_FP.arco;
   HEROI.BASE_FP.lanca = o([.28, .10, -.38], [-.10, .34, -.94], [0, -.9, -.3], [.7, -.8, .3]); HEROI.BASE_FP.cajado = o([.30, .08, -.48], [-.04, .94, -.34], [0, -.4, -.9], [.7, -.8, .3]); HEROI.BASE_FP.estaca = HEROI.BASE_FP.tocha; HEROI.BASE_FP.besta = o([.20, .15, -.40], [-.05, .97, .20], [-.10, .20, -.97], [.7, -.8, .3]); }
 
 /* ---------- ícones ---------- */
 const I_NOVOS = {
+  'arco-imperador': '<path d="M4 21L20 5M5 7c8-2 14 4 12 12M5 7l12 12M20 5h-4M20 5v4M7 22L22 8"/><path d="M5 7C2 6 1 3 2 1c2 1 4 3 3 6M5 7C5 4 7 2 9 2c0 2-1 4-4 5"/>',
   lanca: '<path d="M3 21L15.500 8.500M14 7l5-5 1 1-1 1 3 0-5 6z"/><path d="M12 9l3 3M5 21l-2-2"/>', besta: '<path d="M4 20L18 6M6.500 20.500l-3-3"/><path d="M9 3c6 0 12 6 12 12M9 3l3 9 9 3M18 6l3-3"/><path d="M10 14l3 3"/>',
   cajado: '<path d="M4 21L14.500 9.500"/><path d="M17.500 3l3 3-1 4-4 1-2.500-3 .500-4z"/><path d="M12 9c-1-3 0-5 2-7M15 12c3 1 5 0 7-2M18 1v-0M22.500 4.500h.500"/>', estaca: '<path d="M12 3v13l-1.500 5h3L12 16M6 8h12M10 7l4 2.500M14 7l-4 2.500"/><path d="M5 21h3M16 21h3"/>',
   pena: '<path d="M4 21L17 6"/><path d="M20 3c1 6-2 11-8 13l-4 0 0-4C10 6 14 3 20 3z"/><path d="M11 13l0-4M14 10l4 0"/>',

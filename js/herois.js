@@ -32,8 +32,9 @@ const MOV = {
    No eixo do tronco: x para a direita, y para cima, z negativo para a frente, origem no peito (ombros em y 0,23).
    Mão: g = palma, b = para onde a arma aponta, e = para onde o fio corta. */
 // itens carregados em pé, com a ponta para o alto; e o jeito de mexer o corpo com cada um
+const EH_ARCO = id => id === 'arco' || id === 'arco-imperador';
 const EM_PE = new Set(['tocha', 'lanca', 'cajado']), TIPO_MAO = id => { const t = DADOS.itens[id]?.tipo; return id === 'besta' ? 'besta' : t === 'magia' || t === 'estaca' ? 'corpo' : t; };
-const EMPUNHA = { espada: { x: -.42, z: Math.PI / 2 }, machado: { x: -.25, z: 0 }, maca: { x: -.25, z: 0 }, tocha: { x: -.25, z: 0 }, arco: { x: -Math.PI / 2, z: 0 }, padrao: { x: 0, z: 0 } };
+const EMPUNHA = { espada: { x: -.42, z: Math.PI / 2 }, machado: { x: -.25, z: 0 }, maca: { x: -.25, z: 0 }, tocha: { x: -.25, z: 0 }, arco: { x: -Math.PI / 2, z: 0 }, 'arco-imperador': { x: -Math.PI / 2, z: 0 }, padrao: { x: 0, z: 0 } };
 // quadros-chave: t, g(3), b(3), e(3), giro do tronco, inclinação, giro do quadril, avanço, altura, pé direito à frente
 const GOLPES = {
   espada: [
@@ -299,7 +300,7 @@ function criaHeroi({ especie, sexo, tom }) {
 
   /* ---------- arco: corda e flecha próprias, para puxar e soltar ---------- */
   let arco = null, besta = null; const noCorda = new V();
-  function montaArco(g, mad) { const c = copiaForma.c.arcoNu.corda, r = { mad, puxa: 0, soltou: false, a: new V(...c.a), b: new V(...c.b), z: c.z, fios: [], fl: modeloFlecha() }; for (let i = 0; i < 2; i++) { const m = new T.Mesh(HEROI.fio ||= new T.CylinderGeometry(.0026, .0026, 1, 5, 1).translate(0, .5, 0), HEROI.fioM ||= new T.MeshStandardMaterial({ color: '#e9dfc6', roughness: .8 })); m.castShadow = true; g.add(m); r.fios.push(m); } r.fl.visible = false; g.add(r.fl); return r; }
+  function montaArco(g, mad, id) { const c = copiaForma.c[id + 'Nu'].corda, r = { mad, puxa: 0, soltou: false, a: new V(...c.a), b: new V(...c.b), z: c.z, fios: [], fl: modeloFlecha() }; for (let i = 0; i < 2; i++) { const m = new T.Mesh(HEROI.fio ||= new T.CylinderGeometry(.0026, .0026, 1, 5, 1).translate(0, .5, 0), HEROI.fioM ||= new T.MeshStandardMaterial({ color: '#e9dfc6', roughness: .8 })); m.castShadow = true; g.add(m); r.fios.push(m); } r.fl.visible = false; g.add(r.fl); if (DADOS.itens[id].dupla) { r.fl2 = modeloFlecha(); r.fl2.position.set(0, .045, 0); r.fl.add(r.fl2); } return r; }
   function quadroArco(puxa, solta) { const f = 1 + puxa * .5, y = 1 - puxa * .07; arco.mad.scale.set(1, y, f); // a madeira verga e a corda vibra ao soltar
     noCorda.set(0, 0, arco.z + puxa * .34 + (solta ? ML.corda.x : 0)); [arco.a, arco.b].forEach((p, i) => { const m = arco.fios[i]; m.position.set(p.x, p.y * y, p.z * f); t1.copy(noCorda).sub(m.position); m.scale.set(1, t1.length(), 1); m.quaternion.setFromUnitVectors(CIMA, t1.normalize()); }); }
 
@@ -309,7 +310,7 @@ function criaHeroi({ especie, sexo, tom }) {
 
   /* ---------- armas nas mãos ---------- */
   function poe(id) { if (item) mao.remove(item); item = null; arco = besta = null; if (id) { const m = EMPUNHA[id] || EMPUNHA.padrao;
-      if (id === 'arco') { item = new T.Group(); const mad = formaArcoNu(); item.add(mad); arco = montaArco(item, mad); quadroArco(0); } else item = modeloItem(id); if (id === 'besta') { besta = montaBesta(item); quadroBesta(1, true); }
+      if (EH_ARCO(id)) { item = new T.Group(); const mad = formaArcoNu(id); item.add(mad); arco = montaArco(item, mad, id); quadroArco(0); } else item = modeloItem(id); if (id === 'besta') { besta = montaBesta(item); quadroBesta(1, true); }
       item.rotation.set(m.x, 0, m.z, 'XYZ'); mao.add(item); } api.item = id; mostraArma(); }
   function mostraArma() { const id = api.item, some = guardado && DADOS.itens[id]?.tipo !== 'comida'; if (item) item.visible = !guardado; malha.punho.visible = id !== 'espada' || !!some; }
 
@@ -359,7 +360,7 @@ function criaHeroi({ especie, sexo, tom }) {
       if (tipo === 'corpo' && !EM_PE.has(id)) { P.bDx = P.bDx * lerp(1, .60, mv) - .06 * k1 + .02; P.aD = lerp(.42, lerp(.50, .95 - cb * .10, corr), mv); P.bDz += .12; P.bDy = -.14; const lam = lerp(-.16, lerp(-.10, .28 - cb * .10, corr), mv); /* o punho segura a lâmina quase firme enquanto o braço balança */ P.mD = lim(lam - P.bDx - P.aD - P.px - P.qx, -1.1, .5); }
       if (EM_PE.has(id)) { P.bDx = .62 - cb * .10 * mv; P.aD = 1.30 + r * .02 - cb * .05 * mv; P.mD = -.25; P.bDz = .20; P.bDy = -.05; }
       if (id === 'besta') { P.bDx = P.bDx * .35 + .30; P.aD = 1.05 - cb * .05 * mv; P.bDz += .10; P.mD = -.05; P.bDy = .25; } if (wX > 0) P.px = lerp(P.px, (e.mira || 0) * .22, wX);
-      if (id === 'arco') { P.bDx = P.bDx * .5; P.aD = lerp(.30, .8, corr * mv); P.bDz += .12; P.mD = .1; P.bDy = -.1; }
+      if (EH_ARCO(id)) { P.bDx = P.bDx * .5; P.aD = lerp(.30, .8, corr * mv); P.bDz += .12; P.mD = .1; P.bDy = -.1; }
       if (tipo === 'comida') { P.aD = Math.max(P.aD, .85); P.mD = -.1; P.gD = .75; }
       if (wGuarda > 0) { const gw = wGuarda; P.hy -= .055 * gw * k1; P.px -= .07 * gw; P.qy -= .20 * gw * k1; P.py -= .16 * gw * k1; P.dEz = -.17 * gw; P.dDz = .15 * gw; P.dDx = .05 * gw; P.bEx = lerp(P.bEx, .55, gw * .8); P.aE = lerp(P.aE, 1.15, gw * .8); P.bEz -= .12 * gw; P.hy += Math.sin(t * 2.6) * .006 * gw * k1; P.hx += Math.sin(t * 1.3) * .014 * gw * k1; }
       if (wRaso > 0) { const a = wRaso * (1 - wNado); P.bDz += .45 * a; P.bEz -= .45 * a; P.aD = lerp(P.aD, 1.15, a * .8); P.aE = lerp(P.aE, 1.15, a * .8); P.bDx = lerp(P.bDx, .35 + P.bDx * .4, a); P.bEx = lerp(P.bEx, .35 + P.bEx * .4, a); P.px -= .06 * a; }
@@ -458,7 +459,7 @@ function criaHeroi({ especie, sexo, tom }) {
         if (W.apoio) { c1.addScaledVector(W.linha, W.apoio).add(W.e.g); c1.z += .03; } else { c1.copy(W.e.g); c1.z += rec; } poeMao(E, wB, c1, W.e.b, W.e.e, W.e.polo, mb); E.mole *= 1 - wB; }
       if (wQ > 0) { const s1 = Math.sin(e.quebra * 11) * .04; poeMao(D, wQ, c1.set(naFP ? .27 : .52, (naFP ? .34 : .16) + s1, naFP ? -.40 : -.06), c2.set(naFP ? .10 : .62, .74, naFP ? -.30 : .20), c3.set(.3, -.3, -.9), c4.set(.6, -.7, .4), naFP ? mi : 0); poeMao(E, wQ, c1.set(naFP ? -.30 : -.50, (naFP ? .33 : .10) - s1, naFP ? -.40 : -.10), c2.set(.2, .9, .3), c3.set(-.75, .2, -.6), c4.set(-.6, -.7, .4), naFP ? mi : 0); }
       // rolando: a arma fica deitada para o lado, paralela ao eixo do giro, e não toca o chão; a esquerda apoia no chão e depois abraça o joelho
-      if (wGira > 0 && !naFP) { const m = suave(.16, .34, q < 0 ? 1 : q); poeMao(D, wGira, c1.set(lerp(.30, .34, m), lerp(.10, -.12, m), lerp(-.46, -.26, m)), c2.set(1, id === 'arco' ? .55 : .10, id === 'arco' ? -.5 : -.10), c3.set(0, -.5, -.85), c4.set(.8, -.4, .5)); poeMao(E, wGira, c1.set(lerp(-.20, -.23, m), lerp(.16, -.20, m), lerp(-.52, -.34, m)), c2.set(lerp(1, .3, m), 0, lerp(0, -.9, m)), c3.set(0, lerp(.4, -.8, m), lerp(-.9, -.5, m)), c4.set(-.8, -.4, .4)); }
+      if (wGira > 0 && !naFP) { const m = suave(.16, .34, q < 0 ? 1 : q); poeMao(D, wGira, c1.set(lerp(.30, .34, m), lerp(.10, -.12, m), lerp(-.46, -.26, m)), c2.set(1, EH_ARCO(id) ? .55 : .10, EH_ARCO(id) ? -.5 : -.10), c3.set(0, -.5, -.85), c4.set(.8, -.4, .5)); poeMao(E, wGira, c1.set(lerp(-.20, -.23, m), lerp(.16, -.20, m), lerp(-.52, -.34, m)), c2.set(lerp(1, .3, m), 0, lerp(0, -.9, m)), c3.set(0, lerp(.4, -.8, m), lerp(-.9, -.5, m)), c4.set(-.8, -.4, .4)); }
       if (wF > 0) tiroPuxa = atira(wF, clipe.g, mi, naFP, K); else if (arco && arco.puxa) { arco.puxa = 0; arco.fl.visible = false; quadroArco(0, true); }
       if (besta) atiraBesta(wX, wX > 0 ? clipe.g : 1, mi, naFP);
       if (arco && !wF && Math.abs(ML.corda.x) > 1e-4) quadroArco(0, true);
@@ -511,4 +512,4 @@ function criaHeroi({ especie, sexo, tom }) {
 }
 
 /* ---------- arco sem corda nem flecha: usa o mesmo desenho de itens.js e para quando chega na corda ---------- */
-function formaArcoNu() { let corda = { a: [0, .57, .28], b: [0, -.57, .28] }, para = false; const g = copiaForma('arcoNu', ob => FORMAS.arco(new Proxy(ob, { get(t, k) { if (typeof t[k] !== 'function') return t[k]; return (...a) => { if (!para && k === 'tubo' && a[0] === 'pano' && a[1].length === 5) { para = true; corda = { a: [...a[1][0]], b: [...a[1][4]] }; } return para ? 0 : t[k](...a); }; } }))); if (!copiaForma.c.arcoNu.corda) { corda.z = corda.a[2] + .004; copiaForma.c.arcoNu.corda = corda; } return g; }
+function formaArcoNu(id = 'arco') { let corda = { a: [0, .57, .28], b: [0, -.57, .28] }, para = false; const g = copiaForma(id + 'Nu', ob => FORMAS[id](new Proxy(ob, { get(t, k) { if (typeof t[k] !== 'function') return t[k]; return (...a) => { if (!para && k === 'tubo' && a[0] === 'pano' && a[1].length === 5) { para = true; corda = { a: [...a[1][0]], b: [...a[1][4]] }; } return para ? 0 : t[k](...a); }; } }))); if (!copiaForma.c[id + 'Nu'].corda) { corda.z = corda.a[2] + .004; copiaForma.c[id + 'Nu'].corda = corda; } return g; }
