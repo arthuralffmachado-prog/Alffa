@@ -75,6 +75,8 @@ const DADOS = {
   xpParaNivel: n => 100 * n,
   xp: { bau: 30, descoberta: 40, fruta: 5 },
   resistencias: ['Esmagamento','Corte','Perfuração','Chamas','Eletricidade','Gelo','Ácido','Trevas','Luz'],
+  // modelos 3D de fora, por espécie (js/externos.js e mod/externos/LEIA-ME.md). Ex.: lobo: { arquivo: 'lobo.glb', altura: .85, passada: { passo: 1.02, trote: 1.60, galope: 2.70 } }
+  modelosExternos: {},
   fatorResistencia: { Fraco: 1.6, 'Básico': 1, Resistente: 0.6, Imune: 0 },
   animais: {
     boi:   { nome: 'Gado das Terras Altas', peso: 550, vida: 220, andar: 0.8, correr: 4.6, xp: 25, carne: 3, raio: 0.9, altura: 1.5, resist: {} },
@@ -245,6 +247,7 @@ const DADOS = {
     ['Bloqueio','Segure o botão direito do mouse, ou R, para manter a guarda. No celular, segure o escudo; arrastando o dedo você também olha em volta. A guarda cobre só a frente: vire a mira para o inimigo. Cada golpe aparado gasta estamina e, sem ela, a guarda quebra. Espada, maça e machado seguram mais; tocha, menos; arco e mãos, bem pouco.'],
     ['Defesa perfeita','Erga a guarda no instante do golpe. Você não perde vida e o inimigo fica atordoado, aberto para o contra-ataque.'],
     ['Agachar','Pressione C, ou toque no botão de agachar, para andar abaixado; repita para levantar. Você fica mais lento e silencioso: cervos e lobos só o percebem na metade da distância. Correr, pular ou esquivar faz você se levantar.'],
+    ['Vida dos animais','Cada bicho tem fome, sede, sono e temperamento. Eles veem melhor de frente, ouvem quem corre e sentem o cheiro levado pelo vento: chegue devagar, por trás e abaixado. Quem já foi ferido fica mais arisco por alguns minutos. A alcateia observa antes de atacar e pode desistir se você parecer forte; com a tocha na mão, desiste mais fácil.'],
     ['Conversas','Chegue perto de alguém e use E, ou toque no aviso. Toque em Continuar para avançar a fala, escolha uma resposta e, depois, pergunte o que quiser. Até mais encerra a conversa. No teclado: E avança, 1 a 3 escolhem e Esc encerra.'],
     ['Esquiva','Pressione Q, ou toque no botão de esquiva, para rolar na direção em que anda. Parado, você dá um passo para trás. Por um instante nada o atinge. Custa estamina.'],
     ['Lobos','Escute os rosnados e vigie os flancos. Se um lobo se afastar depois da mordida, procure os outros antes de persegui-lo.'],
