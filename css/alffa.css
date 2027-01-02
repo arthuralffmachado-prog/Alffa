@@ -141,3 +141,6 @@ h1{display:none}#criar{margin:0 calc(16px + var(--sr)) 0 auto;width:40cqw;justif
 .terras{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}.terras button{text-align:center}
 #faixa.terra{gap:6px;padding:24px 12px}#faixa.terra strong{font-size:clamp(34px,6.4cqw,66px);letter-spacing:.09em}#faixa.terra span{font-size:20px;color:#e8dcc0}#faixa.terra strong::after{content:'';display:block;height:2px;margin:8px auto 0;width:min(320px,60cqw);background:linear-gradient(90deg,transparent,#e6c178,transparent)}
 @container palco (max-height:480px) and (orientation:landscape){#faixa.terra{padding:10px;top:24%}#faixa.terra span{font-size:16px}}
+
+/* viagem rápida, no painel do mapa */
+#cmapa{cursor:pointer;touch-action:pan-y}#viagem{display:grid;gap:8px}#viagem p{margin:0}#viagem p strong{display:inline;margin-right:10px}#viagem .ouro{min-height:46px;background:#8a6428;border-color:var(--ouro);color:#fff;font-size:18px}#viagem summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--ouro)}#viagem summary::before{content:'▸';margin-right:8px}#viagem details[open] summary::before{content:'▾'}.lug{display:grid;grid-template-columns:1fr 1fr;gap:7px}.lug button{min-height:42px;text-align:left}

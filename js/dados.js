@@ -57,6 +57,7 @@ const DADOS = {
     'couro-alce': { nome: 'Couro de Alce', tipo: 'material', valor: 36 }, 'couro-urso': { nome: 'Couro de Urso', tipo: 'material', valor: 60 },
     'couro-alfa': { nome: 'Couro do Lobo Alfa', tipo: 'material', valor: 90 }, 'couro-dominante': { nome: 'Couro do Urso Dominante', tipo: 'material', valor: 150 },
     'couro-corujurso': { nome: 'Couro de Corujurso', tipo: 'material', valor: 220 }, 'couro-troll': { nome: 'Couro de Troll', tipo: 'material', valor: 260 },
+    'couro-taurino': { nome: 'Couro de Taurino', tipo: 'material', valor: 320 },
     'couro-cervotroz': { nome: 'Couro de Cervotroz', tipo: 'material', valor: 200 },
     'couro-bisao': { nome: 'Couro de Bisão', tipo: 'material', valor: 48 }, 'couro-lebre': { nome: 'Pele de Lebre', tipo: 'material', valor: 4 }, 'couro-coiote': { nome: 'Couro de Coiote', tipo: 'material', valor: 13 },
     'couro-antilocapra': { nome: 'Couro de Antilocapra', tipo: 'material', valor: 20 }, 'couro-puma': { nome: 'Couro de Puma', tipo: 'material', valor: 42 },
@@ -125,6 +126,7 @@ const DADOS = {
              aviso: 11, calma: 16, territorio: 62, dano: 30, caca: { cervo: 1, boi: .7, raposa: .6 }, descanso: [110, 230],
              patada: { dano: 30, dur: 1.0, empurra: 1.2, alcance: 1.05, avanca: .9, frente: 1.5 }, mordida: { dano: 44, dur: 1.4, empurra: .6, alcance: .95, avanca: 1.7, frente: 1.65 } },
     corujurso: { nome: 'Corujurso-Boreal', peso: 620, vida: 3400, andar: 2, correr: 9, xp: 400, carne: 7, raio: 1.10, altura: 1.6, longo: 1.10, grosso: .54, resist: {} }, // só o chefão usa; roteiro em corujurso.js
+    taurino: { nome: 'Taurino', peso: 4200, vida: 4700, andar: 2, correr: 12, xp: 600, carne: 12, raio: .92, altura: 1.5, longo: .86, grosso: .44, resist: {} }, // só o chefão usa; roteiro em taurino.js
     cervotroz: { nome: 'Cervotroz', peso: 1100, vida: 2600, andar: 2, correr: 12, xp: 400, carne: 8, raio: .95, altura: 1.5, longo: .92, grosso: .40, resist: {} }, // só o chefão usa; roteiro em cervotroz.js
     // só o chefão usa: em pé, alto e largo (bipede). O corpo e os golpes estão em troll.js
     troll: { nome: 'Troll-Grutal', peso: 1400, vida: 4000, andar: 1.6, correr: 3, xp: 400, carne: 8, raio: .95, altura: 3.2, bipede: true, resist: {} },
@@ -223,7 +225,15 @@ const DADOS = {
       rasante: { dano: 34, veloz: 21, alcance: 1.45, queda: 1.8 },
       rocha: { dano: 46, raio: 1.15, derruba: 1.9, chance: .50, queda: 17, guarda: .4, mira: .85 }, // Coleta. chance: de derrubar
       especial: { nome: 'Aterrissagem', aviso: 1.1, primeiro: 99, intervalo: 99, dano: 48, danoBorda: 14, raio: 5.4, cheio: 1.8, queda: 2, folga: .9, pulo: .8, guarda: .4, aberto: 1.9 }, // cheio: até aqui derruba
-      furia: { vida: .5, ritmo: 1.16, intervalo: 9 }, xp: 1000, xpRepetido: .4, recompensas: { ouro: 180, carne: 5, pena: 8, 'arco-imperador': 1 } }
+      furia: { vida: .5, ritmo: 1.16, intervalo: 9 }, xp: 1000, xpRepetido: .4, recompensas: { ouro: 180, carne: 5, pena: 8, 'arco-imperador': 1 } },
+    // escala: 4 m do chão à cernelha. Lugar: VA_TAURO, em regioes/vastas.js; pilares e roteiro em taurino.js. encosto é o Impacto: alcance em metros a partir do flanco; derruba: chance
+    { id: 'taurino', nome: 'Taurino', titulo: 'Colosso das Terras Vastas', base: 'taurino', escala: 2.4, deitado: .28, /* metros a mais de altura quando tomba, para não afundar */ pele: 'taurino', vida: 4700, dano: 32, atordoa: 1.6, silencio: 'O Anel dos Colossos está em silêncio', resist: { Esmagamento: 'Resistente' },
+      area: { nome: 'Anel dos Colossos', x: -1690, z: 786, raio: 48, entrada: -1.10, estilo: 'colossos' }, golpes: 'taurino', passo: [2.3, 7.2],
+      chifrada: { dano: 32, dur: 1.28, empurra: 2.4, alcance: .64, avanca: 1.5 },
+      investida: { dano: 64, aviso: 1.35, veloz: 16, corrida: 40, alcance: .60, /* só acerta encostando */ empurra: 7.5, queda: 2.3, tonto: 3.6, intervalo: 9, aberto: 1.3 },
+      coice: { dano: 44, dur: 1.15, empurra: 6, alcance: 1.7, intervalo: 2.6 },
+      encosto: { dano: 36, dur: 1.20, empurra: 4.5, alcance: 2.0, avanca: 1.5, derruba: .50, queda: 1.8, intervalo: 3.2 },
+      furia: { vida: .5, ritmo: 1.15 }, xp: 1700, xpRepetido: .4, recompensas: { ouro: 320, carne: 12, 'couro-taurino': 1 } }
   ],
   rebanhos: [
     ['boi', -9, -13, 5], ['cervo', 25, -20, 5], ['cervo', 60, 20, 4], ['cervo', -80, 30, 4], ['cervo', 50, -140, 4],
@@ -247,6 +257,7 @@ const DADOS = {
     ['Bloqueio','Segure o botão direito do mouse, ou R, para manter a guarda. No celular, segure o escudo; arrastando o dedo você também olha em volta. A guarda cobre só a frente: vire a mira para o inimigo. Cada golpe aparado gasta estamina e, sem ela, a guarda quebra. Espada, maça e machado seguram mais; tocha, menos; arco e mãos, bem pouco.'],
     ['Defesa perfeita','Erga a guarda no instante do golpe. Você não perde vida e o inimigo fica atordoado, aberto para o contra-ataque.'],
     ['Agachar','Pressione C, ou toque no botão de agachar, para andar abaixado; repita para levantar. Você fica mais lento e silencioso: cervos e lobos só o percebem na metade da distância. Correr, pular ou esquivar faz você se levantar.'],
+    ['Viagem rápida','Abra o mapa com M, ou pelo botão, e toque num lugar que você já descobriu. Depois toque em Viajar. Não dá para viajar durante a luta contra um chefão, caído, nem com um animal atacando você. Se o cavalo estiver com você, ele vai junto.'],
     ['Vida dos animais','Cada bicho tem fome, sede, sono e temperamento. Eles veem melhor de frente, ouvem quem corre e sentem o cheiro levado pelo vento: chegue devagar, por trás e abaixado. Quem já foi ferido fica mais arisco por alguns minutos. A alcateia observa antes de atacar e pode desistir se você parecer forte; com a tocha na mão, desiste mais fácil.'],
     ['Conversas','Chegue perto de alguém e use E, ou toque no aviso. Toque em Continuar para avançar a fala, escolha uma resposta e, depois, pergunte o que quiser. Até mais encerra a conversa. No teclado: E avança, 1 a 3 escolhem e Esc encerra.'],
     ['Esquiva','Pressione Q, ou toque no botão de esquiva, para rolar na direção em que anda. Parado, você dá um passo para trás. Por um instante nada o atinge. Custa estamina.'],
@@ -269,6 +280,7 @@ const DADOS = {
     ['Corujurso-Boreal','Vive no Salão Boreal, as grandes ruínas a leste da Cidadela dos Antigos. O Arranhão às vezes derruba; a Bicada dói mais. No Impacto Bruto ele crava as garras no chão três vezes: saia dos círculos, esquive ou pule na hora. Atraia a Investida contra uma coluna ou um muro e ele fica desorientado. Quando ele ficar em pé e gritar, saia da linha: se o Estraçalhamento pegar, aperte Sair (ou E, ou o clique) quatro vezes antes da bicada. Ele também escala os blocos do salão e salta de lá.'],
     ['Águia-Imperador','Fica pousada no alto da torre de vigia, a noroeste das Terras Vastas, e desce quando alguém entra na arena. A Bicada dá para bloquear. Quando ela agachar, saia da linha: a Investida de Garras às vezes agarra, e aí são três toques para se soltar antes que ela suba e solte você lá de cima. O Bater de Asas empurra e pode encher os olhos de poeira; a guarda ajuda. No ar ela usa o Rasante (saia da linha), a Coleta (saia do círculo onde a rocha vai cair) e termina com a Aterrissagem: só quem fica no meio do círculo é derrubado. Ofegante, depois de pousar, é a hora de atacar. Ela deixa o Arco Imperador, que dispara duas flechas de uma vez.'],
     ['Cervotroz','Vive na Clareira das Cinzas, ao norte da Mata Queimada. A Chifrada é o golpe comum e às vezes derruba; dá para bloquear. Quando ele raspar o chão, saia da linha: o Impacto Veloz atira longe e derruba. Atraia-o contra uma das duas rochas, ou um tronco, e ele fica desorientado. Não fique atrás dele, por causa do Coice. No Arremesso ele baixa a cabeça até o chão: saia do círculo ou esquive, porque a guarda não segura.'],
+    ['Taurino','O maior dos chefões vive no Anel dos Colossos, ao sul das Terras Vastas. O couro dele resiste a esmagamento: prefira corte e perfuração. A Chifrada é o golpe comum e dá para bloquear. Quando ele raspar o chão, saia da linha: a Investida atira longe e derruba. Atraia-o contra um dos pilares e ele fica desorientado. Não fique atrás dele, por causa do Coice, nem colado no flanco: no Impacto ele joga o corpo em você e, metade das vezes, derruba.'],
     ['Castores','Vivem em família na beira de rios e lagos e passam o dia entre a terra e a água. Comem frutas e roem o tronco das árvores, sem derrubá-las: procure a madeira clara perto do chão. Se você chegar perto, eles correm para a água, batem a cauda e mergulham. Vá agachado.'],
     ['Itens','Use E ou toque no aviso perto de baús e objetos. Abra o inventário com I, escolha um item e selecione um dos quatro espaços. Use 1 a 4 ou a roda do mouse para trocar de item.'],
     ['Sobrevivência','Coma frutas e carne. Beba no rio a oeste. Segure C ou o botão de mergulho em água funda e solte para subir. Sem comida, água ou ar, você perde vida.'],
